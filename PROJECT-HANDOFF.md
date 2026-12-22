@@ -1,3 +1,61 @@
+# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
+
+> **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **0.1.31 on `dev/0.1.31`: release candidate, not merged, tagged or released.** The owner asked on 2026-12-22 to replace the floating button's glyph now. Its path had the shape of WhatsApp's telephone logo; it is now a generic message bubble matching the WordPress.org icon. No other runtime change.
+- **Scope change:** the floating widget offset settings move to 0.1.32, so this small fix can ship on its own.
+- **First WordPress.org SVN upload: use 0.1.31, not 0.1.30** (`tags/0.1.31/`), so the listing never shows the old glyph. This replaces the 0.1.30 instruction below.
+- **Listing assets: complete** in `.wordpress-org/`: icon, banner and `screenshot-1.png` to `screenshot-4.png`, in `readme.txt` order. The screenshots come from a disposable WordPress 7.1.5 site with sample data and fictional phone numbers. Screenshot 1 shows the new glyph; 2 to 4 were taken on 0.1.30, and those admin screens are unchanged.
+- **Checked on that disposable site (not staging):** new glyph renders at 1160 px and 390 px wide; the click endpoint answers 302 to `wa.me`; no plugin errors logged. No WhatsApp message was sent. Purpose routing, the greeting card and other browsers were not re-tested.
+- **Candidate package:** commit `330c571` → CI **#954** (run `51020288976`, artifact `17530683208`) → outer `4D17F086E00C558B9B535B3DF0040005ECCFE42A7CC8B505807476FDF62CAF2B` (owner's check printed LULUS) → inner `hatnikotni-chat-0.1.31.zip` SHA-256 `4C457BF1980AABA322A840954DAA337B081DAE39329A4CF502AD39C6FB2F4F35`. Use this same inner ZIP for staging, the release, production and SVN. Later documentation-only commits build new artifacts; do not use those.
+- **plugincuaca.perlis.xyz: accepted (owner-reported "ok", 2026-12-22 17:50 MYT)** for the glyph, the link to WhatsApp and the privacy card, on desktop and phone.
+  - That site had 0.1.30 in the folder `hatnikotni-chat-main`, so 0.1.31 installed beside it in `hatnikotni-chat` (seen through WPVibe before the switch). The owner was told to deactivate 0.1.30 and activate 0.1.31.
+  - **Do not delete the inactive copy from wp-admin:** `uninstall.php` drops the contacts and events tables and the settings, which both copies share.
+- **Staging runtime: CONFIRMED (owner-reported "staging ok", 2026-12-22 18:01 MYT)** on staging.perlis.xyz: new glyph, link to WhatsApp, privacy card with both choices, and existing contacts and settings kept, on desktop and phone. The owner was asked to install the same inner ZIP; the installed files were not hashed.
+- **Production runtime: PENDING.** Production still runs 0.1.30.
+- **Next:** each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~09:40 MYT (v0.1.30 tagged and released)
+
+> Supersedes the sections below where they conflict.
+
+- **Tag and release: CONFIRMED.** Tag `v0.1.30` points to `main` @ `87b7856b30a39d20c3b0244a9d5e60abf1376b94`. [Release v0.1.30](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.30) was published by the owner on 2026-12-22 at 09:38 MYT and is marked Latest.
+  - Both were made retroactively: 0.1.30 has been on production since 2026-11-22.
+  - Asset `hatnikotni-chat-0.1.30.zip`: the CI #942 inner ZIP, SHA-256 `80E454983E4458457BD1693335AE844C9B6D33FBF3F88BDDEE5A0778E8149555` (GitHub's digest matches). Its 22 source files are identical to `87b7856`; the only extra file is the CI-compiled `.mo`, whose 226 strings match the `.po`.
+- **Production version: CONFIRMED** (read through WPVibe, 2026-12-22): perlis.xyz runs 0.1.30, active. That its files came from this exact ZIP is owner-reported (2026-11-22); the server files were not hashed. Production runtime acceptance is still PENDING.
+- **New rule (CKR `standards/staging-production-workflow.md`, CKR PR #71, 2026-12-22):** every version installed on production needs a git tag and a GitHub Release **before** installation, and the production artifact must be the release artifact. Use tags of the form `vX.Y.Z` (the old `0.1.0` tag has no `v`). This applies from 0.1.31.
+- **Releasing from a Claude cloud session:** pushing the tag was refused (HTTP 403) and CI artifact downloads were blocked by the session's network settings. The owner downloads the artifact, Claude verifies it, and the owner publishes the release in the browser, which also creates the tag.
+- **WordPress.org: submission approved (owner-reported).** The owner received the approval email in November 2026, after uploading 0.1.30 on 2026-11-22; the exact date is not recorded here. This supersedes "waiting for the reviewer" in the sections below.
+  - **Next step: first SVN upload** to `https://plugins.svn.wordpress.org/hatnikotni-chat/`. Status: PENDING. Whether anything has been uploaded has not been verified (the public page could not be read from Claude's session on 2026-12-22).
+  - Source for `trunk/` and `tags/0.1.30/`: the contents of the v0.1.30 release ZIP. The SVN tag has no `v`, because it must match `Stable tag: 0.1.30`.
+  - **Icon and banner: ready** in `.wordpress-org/` (yellow `#ffc929` and navy `#14224f`; the owner chose option B on 2026-12-22). They deliberately avoid the WhatsApp logo, because Meta's brand guidelines prohibit lookalikes. Copy them to the top-level SVN `assets/` directory, not to `trunk/`. They are not part of the plugin ZIP.
+  - Still needed for SVN `assets/`: the four screenshots listed in `readme.txt` (`screenshot-1.png` to `screenshot-4.png`). Use sample contacts only; never show real phone numbers.
+  - Publishing to WordPress.org needs the owner's explicit approval.
+- **Next development:** `dev/0.1.31`, floating widget offset settings (not started).
+
+---
+
+# CURRENT PROJECT STATE — 2026-11-22 ~11:30 MYT (0.1.30 merged to main)
+
+> Supersedes the sections below where they conflict.
+
+- **`main` = 0.1.30.** PR #10 was merged with the owner's approval ("gabung PR 10", 11:17 MYT).
+  - Merge commit `87b7856` (parents `53fcf40`, `813a6c4`), locked to the reviewed head. `main`'s tree equals `813a6c4`'s.
+  - CI #947/#948 green on the head; CI **#949** on `main` (run `44980044237`) green.
+  - No tag, release or deployment was made by the merge.
+- **Installed:**
+  - staging: 0.1.30 (CI #939 inner `0DCA652B…`);
+  - production (not launched yet): 0.1.30 (CI #942 inner `80E45498…`).
+  - Same plugin source in both.
+- **WordPress.org:** the owner uploaded the CI #942 inner ZIP and replied in the review thread on 2026-11-22 (~11:14 MYT); confirmed at 11:17 MYT. Waiting for the reviewer.
+- **CKR:** a contract update block (`contracts/hatnikotni-chat.md`, version 0.2.0, verified from source) was given to the owner; it goes through the Projects Manager project.
+- **Next development: `dev/0.1.31`** (created from `main` @ `87b7856`). Scope: settings for the floating widget's offset from the bottom and side, desktop and mobile. Reason: a theme's back-to-top button and other corner widgets can leave no free corner.
+- **Open:** production runtime check at launch (PENDING).
+
+---
+
 # CURRENT PROJECT STATE — 2026-11-22 ~11:20 MYT (WordPress.org update submitted)
 
 > Supersedes the sections below where they conflict.

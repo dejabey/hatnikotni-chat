@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Hatnikotni Chat</title>
+<rect width="256" height="256" fill="#ffc929"/>
+<path fill="#14224f" d="M58 34h140a30 30 0 0 1 30 30v104a30 30 0 0 1-30 30h-86l-43 34a5 5 0 0 1-8-4v-30h-3a30 30 0 0 1-30-30V64a30 30 0 0 1 30-30Z"/>
+<g fill="none" stroke-linecap="round">
+<g stroke="#ffffff" stroke-width="11"><path d="M70 116H178"/><path d="M70 116h16c30 0 26 46 56 46h36"/></g>
+<path stroke="#ffc929" stroke-width="17" d="M70 116h16c30 0 26-46 56-46h34"/></g>
+<circle cx="180" cy="116" r="13" fill="#ffffff"/><circle cx="180" cy="162" r="13" fill="#ffffff"/>
+<circle cx="182" cy="70" r="21" fill="#ffc929"/><circle cx="68" cy="116" r="20" fill="#ffffff"/>
+</svg>
