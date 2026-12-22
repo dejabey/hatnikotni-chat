@@ -1,6 +1,20 @@
-# CURRENT PROJECT STATE — 2026-12-22 ~09:40 MYT (v0.1.30 tagged and released)
+# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **0.1.31 on `dev/0.1.31`: release candidate, not merged, tagged or released.** The owner asked on 2026-12-22 to replace the floating button's glyph now. Its path had the shape of WhatsApp's telephone logo; it is now a generic message bubble matching the WordPress.org icon. No other runtime change.
+- **Scope change:** the floating widget offset settings move to 0.1.32, so this small fix can ship on its own.
+- **First WordPress.org SVN upload: use 0.1.31, not 0.1.30** (`tags/0.1.31/`), so the listing never shows the old glyph. This replaces the 0.1.30 instruction below.
+- **Listing assets: complete** in `.wordpress-org/`: icon, banner and `screenshot-1.png` to `screenshot-4.png`, in `readme.txt` order. The screenshots come from a disposable WordPress 7.1.5 site with sample data and fictional phone numbers. Screenshot 1 shows the new glyph; 2 to 4 were taken on 0.1.30, and those admin screens are unchanged.
+- **Checked on that disposable site (not staging):** new glyph renders at 1160 px and 390 px wide; the click endpoint answers 302 to `wa.me`; no plugin errors logged. No WhatsApp message was sent. Purpose routing, the greeting card and other browsers were not re-tested.
+- **Staging runtime: PENDING. Production runtime: PENDING.** Production still runs 0.1.30.
+- **Next:** owner tests the CI build on plugincuaca.perlis.xyz, then on staging. Then, each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~09:40 MYT (v0.1.30 tagged and released)
+
+> Supersedes the sections below where they conflict.
 
 - **Tag and release: CONFIRMED.** Tag `v0.1.30` points to `main` @ `87b7856b30a39d20c3b0244a9d5e60abf1376b94`. [Release v0.1.30](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.30) was published by the owner on 2026-12-22 at 09:38 MYT and is marked Latest.
   - Both were made retroactively: 0.1.30 has been on production since 2026-11-22.

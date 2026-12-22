@@ -17,6 +17,8 @@ grep -q "hatnch-privacy-consent-input" includes/class-hatnch-whatsapp.php || fai
 grep -q "'Details'" includes/class-hatnch-whatsapp.php || fail "English source Details label missing"
 grep -q "hatnch-widget__actions" includes/class-hatnch-whatsapp.php || fail "Privacy and WhatsApp actions row missing"
 grep -q "hatnch-privacy-toggle__icon" includes/class-hatnch-whatsapp.php || fail "Privacy icon missing"
+grep -Fq 'fill-rule="evenodd" d="M5.5 3h13' includes/class-hatnch-whatsapp.php || fail "Generic message glyph missing"
+! grep -rFq "M20.52 3.48" includes assets || fail "WhatsApp logo glyph must not be used"
 grep -q "601234567890" includes/class-hatnch-admin.php || fail "Generic phone example missing"
 grep -q "'Privacy'" includes/class-hatnch-whatsapp.php || fail "English source privacy label missing"
 grep -Fq "__( 'Contact Us', 'hatnikotni-chat' )" includes/class-hatnch-whatsapp.php || fail "Default button label must follow WordPress locale"

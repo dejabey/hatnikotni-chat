@@ -4,7 +4,7 @@ Tags: whatsapp, chat, contact, routing, analytics
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.30
+Stable tag: 0.1.31
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,9 @@ No. WooCommerce is a future optional integration and is not required by the core
 4. WhatsApp interaction analytics.
 
 == Changelog ==
+
+= 0.1.31 =
+* The floating button now shows a generic message bubble instead of a glyph that resembled the WhatsApp logo. The button colour, label and behaviour are unchanged.
 
 = 0.1.30 =
 * Documentation: added an "External services" section describing when visitors are sent to WhatsApp, what is included, and links to WhatsApp's terms and privacy policy. No code changes.

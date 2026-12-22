@@ -1,3 +1,10 @@
+## 0.1.31 — Generic message glyph (release candidate; not released)
+
+- The floating button's SVG is now a generic message bubble with two text lines, matching the WordPress.org icon. The previous path had the shape of WhatsApp's telephone logo, and Meta's brand guidelines prohibit images confusingly similar to it.
+- Unchanged: button size and colours (`#0b2e1a` on `#25d366`), label chip, accessible name, links, routing, consent and analytics. No setting or stored data changes.
+- A contract test rejects the old glyph path.
+- The floating widget offset settings planned for 0.1.31 move to 0.1.32.
+
 ## 0.1.30 — readme "External services" section (released 2026-12-22 as v0.1.30)
 
 - `readme.txt` gains an `== External services ==` section, as WordPress.org reviewers require for any third-party service. It says when visitors are redirected to WhatsApp (`wa.me`), what the URL carries (the routed contact's number and the optional pre-filled message), that the visitor's browser makes the request, that analytics stay in the WordPress database, and links to WhatsApp's Terms of Service and Privacy Policy (both URLs checked on 2026-11-19).
