@@ -1,6 +1,20 @@
-# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
+# CURRENT PROJECT STATE — 2026-12-22 ~19:45 MYT (0.1.31 released and on production)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **`main` = 0.1.31** @ `b27e775e393ab4975858e0f08fc8e81099fa31d9` (PR #11, merged with owner approval on 2026-12-22; CI #958 passed).
+- **Tag and release: CONFIRMED.** `v0.1.31` points to that commit. [Release v0.1.31](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.31) was published by the owner at 18:17 MYT and is marked Latest. Asset SHA-256 `4C457BF1980AABA322A840954DAA337B081DAE39329A4CF502AD39C6FB2F4F35` (GitHub's digest matches the tested inner ZIP from CI #954).
+- **Production version: CONFIRMED** (read through WPVibe after installation): perlis.xyz runs 0.1.31, active, in the folder `hatnikotni-chat`.
+- **Production runtime: CONFIRMED (owner-reported "production ok", 19:42 MYT)** for the glyph, link to WhatsApp, privacy card and existing contacts. The server files were not hashed.
+- **CKR:** an update for v0.1.31 was handed to the owner on 2026-12-22 (README row and one sentence in the contract; no interface change).
+- **Next: first WordPress.org SVN upload**, PENDING, needs the owner's explicit approval. `trunk/` and `tags/0.1.31/` come from the contents of the v0.1.31 release ZIP; the images in `.wordpress-org/` go to the top-level `assets/`.
+- **Next development:** `dev/0.1.32`, floating widget offset settings (not started).
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
+
+> Supersedes the sections below where they conflict.
 
 - **0.1.31 on `dev/0.1.31`: release candidate, not merged, tagged or released.** The owner asked on 2026-12-22 to replace the floating button's glyph now. Its path had the shape of WhatsApp's telephone logo; it is now a generic message bubble matching the WordPress.org icon. No other runtime change.
 - **Scope change:** the floating widget offset settings move to 0.1.32, so this small fix can ship on its own.
