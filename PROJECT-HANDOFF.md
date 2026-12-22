@@ -8,6 +8,11 @@
 - **Production version: CONFIRMED** (read through WPVibe, 2026-12-22): perlis.xyz runs 0.1.30, active. That its files came from this exact ZIP is owner-reported (2026-11-22); the server files were not hashed. Production runtime acceptance is still PENDING.
 - **New rule (CKR `standards/staging-production-workflow.md`, CKR PR #71, 2026-12-22):** every version installed on production needs a git tag and a GitHub Release **before** installation, and the production artifact must be the release artifact. Use tags of the form `vX.Y.Z` (the old `0.1.0` tag has no `v`). This applies from 0.1.31.
 - **Releasing from a Claude cloud session:** pushing the tag was refused (HTTP 403) and CI artifact downloads were blocked by the session's network settings. The owner downloads the artifact, Claude verifies it, and the owner publishes the release in the browser, which also creates the tag.
+- **WordPress.org: submission approved (owner-reported).** The owner received the approval email in November 2026, after uploading 0.1.30 on 2026-11-22; the exact date is not recorded here. This supersedes "waiting for the reviewer" in the sections below.
+  - **Next step: first SVN upload** to `https://plugins.svn.wordpress.org/hatnikotni-chat/`. Status: PENDING. Whether anything has been uploaded has not been verified (the public page could not be read from Claude's session on 2026-12-22).
+  - Source for `trunk/` and `tags/0.1.30/`: the contents of the v0.1.30 release ZIP. The SVN tag has no `v`, because it must match `Stable tag: 0.1.30`.
+  - Still needed for the SVN `assets/` directory: icon, banner and the four screenshots listed in `readme.txt`. None are in this repository.
+  - Publishing to WordPress.org needs the owner's explicit approval.
 - **Next development:** `dev/0.1.31`, floating widget offset settings (not started).
 
 ---
