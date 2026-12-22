@@ -11,8 +11,9 @@
 - **plugincuaca.perlis.xyz: accepted (owner-reported "ok", 2026-12-22 17:50 MYT)** for the glyph, the link to WhatsApp and the privacy card, on desktop and phone.
   - That site had 0.1.30 in the folder `hatnikotni-chat-main`, so 0.1.31 installed beside it in `hatnikotni-chat` (seen through WPVibe before the switch). The owner was told to deactivate 0.1.30 and activate 0.1.31.
   - **Do not delete the inactive copy from wp-admin:** `uninstall.php` drops the contacts and events tables and the settings, which both copies share.
-- **Staging runtime: PENDING. Production runtime: PENDING.** Production still runs 0.1.30.
-- **Next:** owner tests the same inner ZIP on staging. Then, each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
+- **Staging runtime: CONFIRMED (owner-reported "staging ok", 2026-12-22 18:01 MYT)** on staging.perlis.xyz: new glyph, link to WhatsApp, privacy card with both choices, and existing contacts and settings kept, on desktop and phone. The owner was asked to install the same inner ZIP; the installed files were not hashed.
+- **Production runtime: PENDING.** Production still runs 0.1.30.
+- **Next:** each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
 
 ---
 

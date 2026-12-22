@@ -1,4 +1,4 @@
-## 0.1.31 — Generic message glyph (release candidate; not released)
+## 0.1.31 — Generic message glyph
 
 - The floating button's SVG is now a generic message bubble with two text lines, matching the WordPress.org icon. The previous path had the shape of WhatsApp's telephone logo, and Meta's brand guidelines prohibit images confusingly similar to it.
 - Unchanged: button size and colours (`#0b2e1a` on `#25d366`), label chip, accessible name, links, routing, consent and analytics. No setting or stored data changes.
