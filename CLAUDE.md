@@ -18,7 +18,7 @@ If documents conflict, prefer the newest explicitly dated current-state section 
 
 - Plugin: **Hatnikotni Chat**, a standalone WordPress plugin.
 - Repository: https://github.com/dejabey/hatnikotni-chat
-- Current work: `main` = **0.1.30** (PR #10 merged 2026-11-22 as `87b7856`; installed on staging and production; submitted to WordPress.org 2026-11-22). The next development branch is `dev/0.1.31` (floating button offset settings). See `PROJECT-HANDOFF.md` (top section). The 0.1.26 notes in §8 below are historical.
+- Current work: `main` = **0.1.30** (PR #10 merged 2026-11-22 as `87b7856`; tagged and released as `v0.1.30` on 2026-12-22; installed on staging and production; submitted to WordPress.org 2026-11-22). The next development branch is `dev/0.1.31` (floating button offset settings). See `PROJECT-HANDOFF.md` (top section). The 0.1.26 notes in §8 below are historical.
 - It provides contact management and WhatsApp routing, including direct, random and Round Robin modes, plus consent-gated click analytics/campaign attribution and the `[hatnikotni_chat]` shortcode. Confirm current implementation in source; this summary is not a substitute for code inspection.
 - Respect the declared minimum WordPress and PHP versions in the plugin header/readme. Do not introduce APIs or syntax newer than the declared minimum without an intentional, documented compatibility decision.
 - Follow WordPress Plugin Handbook practices: capability checks, nonces, input validation/sanitization, output escaping, prepared SQL, internationalization, privacy-by-design, and least privilege.

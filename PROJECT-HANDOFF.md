@@ -1,6 +1,20 @@
+# CURRENT PROJECT STATE — 2026-12-22 ~09:40 MYT (v0.1.30 tagged and released)
+
+> **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **Tag and release: CONFIRMED.** Tag `v0.1.30` points to `main` @ `87b7856b30a39d20c3b0244a9d5e60abf1376b94`. [Release v0.1.30](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.30) was published by the owner on 2026-12-22 at 09:38 MYT and is marked Latest.
+  - Both were made retroactively: 0.1.30 has been on production since 2026-11-22.
+  - Asset `hatnikotni-chat-0.1.30.zip`: the CI #942 inner ZIP, SHA-256 `80E454983E4458457BD1693335AE844C9B6D33FBF3F88BDDEE5A0778E8149555` (GitHub's digest matches). Its 22 source files are identical to `87b7856`; the only extra file is the CI-compiled `.mo`, whose 226 strings match the `.po`.
+- **Production version: CONFIRMED** (read through WPVibe, 2026-12-22): perlis.xyz runs 0.1.30, active. That its files came from this exact ZIP is owner-reported (2026-11-22); the server files were not hashed. Production runtime acceptance is still PENDING.
+- **New rule (CKR `standards/staging-production-workflow.md`, CKR PR #71, 2026-12-22):** every version installed on production needs a git tag and a GitHub Release **before** installation, and the production artifact must be the release artifact. Use tags of the form `vX.Y.Z` (the old `0.1.0` tag has no `v`). This applies from 0.1.31.
+- **Releasing from a Claude cloud session:** pushing the tag was refused (HTTP 403) and CI artifact downloads were blocked by the session's network settings. The owner downloads the artifact, Claude verifies it, and the owner publishes the release in the browser, which also creates the tag.
+- **Next development:** `dev/0.1.31`, floating widget offset settings (not started).
+
+---
+
 # CURRENT PROJECT STATE — 2026-11-22 ~11:30 MYT (0.1.30 merged to main)
 
-> **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section.
+> Supersedes the sections below where they conflict.
 
 - **`main` = 0.1.30.** PR #10 was merged with the owner's approval ("gabung PR 10", 11:17 MYT).
   - Merge commit `87b7856` (parents `53fcf40`, `813a6c4`), locked to the reviewed head. `main`'s tree equals `813a6c4`'s.

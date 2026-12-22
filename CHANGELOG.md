@@ -1,4 +1,4 @@
-## 0.1.30 — readme "External services" section (release candidate; not released)
+## 0.1.30 — readme "External services" section (released 2026-12-22 as v0.1.30)
 
 - `readme.txt` gains an `== External services ==` section, as WordPress.org reviewers require for any third-party service. It says when visitors are redirected to WhatsApp (`wa.me`), what the URL carries (the routed contact's number and the optional pre-filled message), that the visitor's browser makes the request, that analytics stay in the WordPress database, and links to WhatsApp's Terms of Service and Privacy Policy (both URLs checked on 2026-11-19).
 - Malay consent wording: "Accept" is now **"Setuju"** (was "Terima"), and "Analytics accepted." is "Anda bersetuju dengan analitik." (was "Analitik diterima."). On a site that machine-translates pages with GTranslate, "Terima" became "Thank you", which hid the meaning of the consent button. Found by the owner on staging, 2026-11-19 16:21 MYT. A contract test guards it.
