@@ -11,7 +11,8 @@
 - **WordPress.org: submission approved (owner-reported).** The owner received the approval email in November 2026, after uploading 0.1.30 on 2026-11-22; the exact date is not recorded here. This supersedes "waiting for the reviewer" in the sections below.
   - **Next step: first SVN upload** to `https://plugins.svn.wordpress.org/hatnikotni-chat/`. Status: PENDING. Whether anything has been uploaded has not been verified (the public page could not be read from Claude's session on 2026-12-22).
   - Source for `trunk/` and `tags/0.1.30/`: the contents of the v0.1.30 release ZIP. The SVN tag has no `v`, because it must match `Stable tag: 0.1.30`.
-  - Still needed for the SVN `assets/` directory: icon, banner and the four screenshots listed in `readme.txt`. None are in this repository.
+  - **Icon and banner: ready** in `.wordpress-org/` (yellow `#ffc929` and navy `#14224f`; the owner chose option B on 2026-12-22). They deliberately avoid the WhatsApp logo, because Meta's brand guidelines prohibit lookalikes. Copy them to the top-level SVN `assets/` directory, not to `trunk/`. They are not part of the plugin ZIP.
+  - Still needed for SVN `assets/`: the four screenshots listed in `readme.txt` (`screenshot-1.png` to `screenshot-4.png`). Use sample contacts only; never show real phone numbers.
   - Publishing to WordPress.org needs the owner's explicit approval.
 - **Next development:** `dev/0.1.31`, floating widget offset settings (not started).
 
