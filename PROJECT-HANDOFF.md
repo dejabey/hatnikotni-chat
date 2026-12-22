@@ -7,8 +7,12 @@
 - **First WordPress.org SVN upload: use 0.1.31, not 0.1.30** (`tags/0.1.31/`), so the listing never shows the old glyph. This replaces the 0.1.30 instruction below.
 - **Listing assets: complete** in `.wordpress-org/`: icon, banner and `screenshot-1.png` to `screenshot-4.png`, in `readme.txt` order. The screenshots come from a disposable WordPress 7.1.5 site with sample data and fictional phone numbers. Screenshot 1 shows the new glyph; 2 to 4 were taken on 0.1.30, and those admin screens are unchanged.
 - **Checked on that disposable site (not staging):** new glyph renders at 1160 px and 390 px wide; the click endpoint answers 302 to `wa.me`; no plugin errors logged. No WhatsApp message was sent. Purpose routing, the greeting card and other browsers were not re-tested.
+- **Candidate package:** commit `330c571` → CI **#954** (run `51020288976`, artifact `17530683208`) → outer `4D17F086E00C558B9B535B3DF0040005ECCFE42A7CC8B505807476FDF62CAF2B` (owner's check printed LULUS) → inner `hatnikotni-chat-0.1.31.zip` SHA-256 `4C457BF1980AABA322A840954DAA337B081DAE39329A4CF502AD39C6FB2F4F35`. Use this same inner ZIP for staging, the release, production and SVN. Later documentation-only commits build new artifacts; do not use those.
+- **plugincuaca.perlis.xyz: accepted (owner-reported "ok", 2026-12-22 17:50 MYT)** for the glyph, the link to WhatsApp and the privacy card, on desktop and phone.
+  - That site had 0.1.30 in the folder `hatnikotni-chat-main`, so 0.1.31 installed beside it in `hatnikotni-chat` (seen through WPVibe before the switch). The owner was told to deactivate 0.1.30 and activate 0.1.31.
+  - **Do not delete the inactive copy from wp-admin:** `uninstall.php` drops the contacts and events tables and the settings, which both copies share.
 - **Staging runtime: PENDING. Production runtime: PENDING.** Production still runs 0.1.30.
-- **Next:** owner tests the CI build on plugincuaca.perlis.xyz, then on staging. Then, each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
+- **Next:** owner tests the same inner ZIP on staging. Then, each with the owner's approval: merge to `main`, tag and Release `v0.1.31`, production, WordPress.org SVN.
 
 ---
 
