@@ -3,7 +3,7 @@
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
 
 - **Decision (owner, 2026-12-30 22:51 MYT):** fix the five main findings of the 0.1.31 UX review in 0.1.32 before the first WordPress.org SVN upload. **Do not upload 0.1.31 to SVN.** This replaces the 0.1.31 SVN instruction below.
-- **0.1.32 on `dev/0.1.32`: candidate, in a PR to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
+- **0.1.32 on `dev/0.1.32`: candidate, in PR #12 to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
 - **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium), not on staging:** `tests/visitor-routing-integration.php` passed, and the five flows were run in a browser. No WhatsApp message was sent. Safari, Firefox and phones were not tested.
 - **Staging runtime: PENDING. Production runtime: PENDING.** Both still run 0.1.31.
 - **Check on sites that already use the plugin:** contacts flagged in the contact list for a missing country code, and the four topics under Routing if purpose routing is on. An all-General map in use is deliberately left alone.
