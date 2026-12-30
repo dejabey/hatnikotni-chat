@@ -275,6 +275,9 @@ jobs:
       - name: Run WordPress-backed Round Robin fallback test
         run: php "$WP_CLI" --path="$WP_PATH" eval-file "$WP_PATH/wp-content/plugins/hatnikotni-chat/tests/routing-fallback-integration.php"
 
+      - name: Run WordPress-backed visitor routing and contact form test
+        run: php "$WP_CLI" --path="$WP_PATH" eval-file "$WP_PATH/wp-content/plugins/hatnikotni-chat/tests/visitor-routing-integration.php"
+
       - name: Run WordPress-backed campaign attribution test
         run: php "$WP_CLI" --path="$WP_PATH" eval-file "$WP_PATH/wp-content/plugins/hatnikotni-chat/tests/campaign-attribution-integration.php"
 

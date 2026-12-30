@@ -1,3 +1,19 @@
+## 0.1.32 — UX fixes before the first WordPress.org upload
+
+From the UX review of 0.1.31 (2026-12-30). Each item has a regression test.
+
+- **No button without a recipient.** With no active contact, or Direct routing without an active Default Contact, the floating button and `[hatnikotni_chat]` rendered and sent visitors to the home page. Neither is rendered now. With purpose routing on, topics that reach nobody are left out. `HATNCH_Routing::has_recipient()` is read-only: it never moves the Round Robin cursor or records a failure. If an extension filters `hatnch_resolved_contact`, the button is always shown, because the filter may supply the contact.
+- Administrators see a notice on the Plugins screen and the plugin's screens, and the status badge reads "Hidden: no contact".
+- The only active contact becomes the Default Contact when it is saved or activated and no other contact is active. The notice says so. With several active contacts nothing is chosen automatically.
+- **Complete messages.** The message was added to the URL without encoding, so `&` and `#` cut it short (the built-in topic "Sales & Partnerships" was always affected), `+` became a space and a final `?` was lost. Line breaks are kept: `wp_redirect()` strips `%0A`, so a message with line breaks is sent with a plain `Location` header instead. For those clicks only, the `wp_redirect` filter does not run.
+- **Contact form.** A copy of the Extensions panel and a stray `</div>` closed the page wrapper early, leaving the buttons and contact list unstyled. Removed.
+- **Phone numbers.** `+`, spaces, hyphens, dots, parentheses, `00` and `(0)` are accepted and stored as digits (8 to 15). Numbers starting with 0 are rejected. Errors appear at the field, and the input is kept in a per-user transient that is deleted when shown or after 5 minutes. Numbers already stored without a country code are flagged in the contact list, not changed.
+- **Topic roles.** The first save stored General Enquiries for all four topics, because the form had no preselection. It now uses the real routing defaults. An all-General map saved before 0.1.32 is offered those defaults only while purpose routing is off; a map in use is never changed. New internal settings key: `purpose_roles_reviewed`.
+- The click endpoint, its parameters, all hooks, cookies and the database schema are unchanged. When no contact can be found the endpoint still redirects to the home page (for example from a cached page).
+- **Page caches:** pages cached while the button was hidden stay without it until the cache is cleared.
+- Malay: 238/238 strings.
+- Floating widget offset settings move to 0.1.33.
+
 ## 0.1.31 — Generic message glyph
 
 - The floating button's SVG is now a generic message bubble with two text lines, matching the WordPress.org icon. The previous path had the shape of WhatsApp's telephone logo, and Meta's brand guidelines prohibit images confusingly similar to it.

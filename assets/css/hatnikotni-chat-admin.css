@@ -1354,3 +1354,22 @@
 	overflow-wrap: anywhere;
 	word-break: normal;
 }
+
+/* Contact form and phone errors. */
+.hatnch-admin .hatnch-field-error {
+	margin: 6px 0 0;
+	color: #b42318;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+.hatnch-admin .hatnch-field > input[aria-invalid="true"] {
+	border-color: #b42318;
+}
+
+.hatnch-admin .hatnch-test-number {
+	display: block;
+	margin-top: 3px;
+	font-size: 12px;
+}

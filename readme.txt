@@ -4,7 +4,7 @@ Tags: whatsapp, chat, contact, routing, analytics
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.31
+Stable tag: 0.1.32
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,7 +54,7 @@ The plugin also provides suggested privacy-policy text through WordPress's Priva
 
 Contact changes are restricted to administrators with the required capability. Contact creation, editing, activation/deactivation and deletion use nonce-protected administrative requests.
 
-Permanent deletion cannot be undone. Historical analytics events are retained, but their association with the deleted contact is removed. If the deleted contact is configured as Default Contact, that setting is cleared; the plugin does not silently choose another recipient. Direct routing then remains without a recipient until an administrator selects another active contact.
+Permanent deletion cannot be undone. Historical analytics events are retained, but their association with the deleted contact is removed. If Direct routing has no active Default Contact, the button is hidden from visitors and administrators see a notice. When a contact is saved or activated as the only active contact, it becomes the Default Contact and the plugin says so; with several active contacts, the administrator chooses.
 
 The current Default Contact cannot be deactivated. Select another active Default Contact before deactivating it. The delete confirmation calls out the routing consequence when deleting the current Default Contact.
 
@@ -132,6 +132,15 @@ No. WooCommerce is a future optional integration and is not required by the core
 4. WhatsApp interaction analytics.
 
 == Changelog ==
+
+= 0.1.32 =
+* Fix: the button is no longer shown when no contact can receive visitors. Before, it sent them to the home page. Administrators see a notice explaining why the button is hidden. The shortcode follows the same rule.
+* Fix: pre-filled messages containing &, #, + or line breaks now reach WhatsApp complete.
+* Fix: the Add/Edit Contact form no longer breaks out of its panel.
+* Phone numbers can be typed with +, spaces and hyphens. Numbers without a country code are rejected with an explanation, and the form keeps what you typed.
+* Fix: the first save of the settings no longer assigns every enquiry topic to General Enquiries. The Routing tab shows which contacts have each role.
+* The only active contact becomes the Default Contact automatically when none is set. A link to test each number was added to the contact list.
+* If you use a page cache, clear it after adding your first contact.
 
 = 0.1.31 =
 * The floating button now shows a generic message bubble instead of a glyph that resembled the WhatsApp logo. The button colour, label and behaviour are unchanged.

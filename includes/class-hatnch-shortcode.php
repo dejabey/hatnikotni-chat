@@ -14,10 +14,16 @@ final class HATNCH_Shortcode {
 	}
 
 	public static function render( array $atts = array() ): string {
-		$atts = shortcode_atts(
+		// Hide the button rather than send visitors to the home page.
+		if ( ! HATNCH_Routing::has_recipient() ) {
+			return '';
+		}
+
+		$default_message = (string) HATNCH_Settings::get( 'default_message', '' );
+		$atts            = shortcode_atts(
 			array(
 				'label'   => HATNCH_Settings::get( 'button_label', 'Contact Us' ),
-				'message' => HATNCH_Settings::get( 'default_message', '' ),
+				'message' => $default_message,
 			),
 			$atts,
 			'hatnikotni_chat'
@@ -27,7 +33,8 @@ final class HATNCH_Shortcode {
 		if ( 'Contact Us' === $label ) {
 			$label = __( 'Contact Us', 'hatnikotni-chat' );
 		}
-		$message   = sanitize_text_field( (string) $atts['message'] );
+		// The click handler already falls back to the default message and keeps its line breaks.
+		$message   = $default_message === (string) $atts['message'] ? '' : sanitize_text_field( (string) $atts['message'] );
 		$page_id   = get_queried_object_id();
 		$page_type = $page_id ? (string) get_post_type( $page_id ) : '';
 		$url       = HATNCH_WhatsApp::action_url( $message, (int) $page_id, $page_type );

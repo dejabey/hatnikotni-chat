@@ -1,6 +1,21 @@
-# CURRENT PROJECT STATE — 2026-12-22 ~19:45 MYT (0.1.31 released and on production)
+# CURRENT PROJECT STATE — 2026-12-30 ~23:00 MYT (0.1.32 candidate: five UX fixes)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **Decision (owner, 2026-12-30 22:51 MYT):** fix the five main findings of the 0.1.31 UX review in 0.1.32 before the first WordPress.org SVN upload. **Do not upload 0.1.31 to SVN.** This replaces the 0.1.31 SVN instruction below.
+- **0.1.32 on `dev/0.1.32`: candidate, in a PR to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
+- **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium), not on staging:** `tests/visitor-routing-integration.php` passed, and the five flows were run in a browser. No WhatsApp message was sent. Safari, Firefox and phones were not tested.
+- **Staging runtime: PENDING. Production runtime: PENDING.** Both still run 0.1.31.
+- **Check on sites that already use the plugin:** contacts flagged in the contact list for a missing country code, and the four topics under Routing if purpose routing is on. An all-General map in use is deliberately left alone.
+- `readme.txt` still says "Tested up to: 7.1", although WordPress 7.2 is out. Update it before the SVN upload, after acceptance on 7.2.
+- **Not in 0.1.32, from the same review:** white text on `#25d366` in admin buttons (1.98:1), theme link underline leaking beside the floating button, overlap of the privacy badge with the main button, two panels open at once, analytics wording, and the contact table on phones.
+- **Next:** owner review and staging test of the CI package, then each with the owner's approval: merge, tag and Release `v0.1.32`, production, SVN upload. Offset settings move to 0.1.33.
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~19:45 MYT (0.1.31 released and on production)
+
+> Supersedes the sections below where they conflict.
 
 - **`main` = 0.1.31** @ `b27e775e393ab4975858e0f08fc8e81099fa31d9` (PR #11, merged with owner approval on 2026-12-22; CI #958 passed).
 - **Tag and release: CONFIRMED.** `v0.1.31` points to that commit. [Release v0.1.31](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.31) was published by the owner at 18:17 MYT and is marked Latest. Asset SHA-256 `4C457BF1980AABA322A840954DAA337B081DAE39329A4CF502AD39C6FB2F4F35` (GitHub's digest matches the tested inner ZIP from CI #954).
