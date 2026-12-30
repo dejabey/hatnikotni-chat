@@ -11,6 +11,14 @@ final class HATNCH_Routing {
 
 	private const STATE_OPTION = 'hatnch_routing_state';
 
+	/** Built-in purpose-to-role routes. */
+	public const PURPOSE_ROLES = array(
+		'general_enquiries'     => 'general_enquiries',
+		'listing_assistance'    => 'business_support',
+		'business_partnerships' => 'partnerships',
+		'technical_question'    => 'business_support',
+	);
+
 	/** PII-free failure counter (counts and timestamps only). */
 	public const FAILURE_OPTION = 'hatnch_routing_failures';
 
@@ -46,49 +54,12 @@ final class HATNCH_Routing {
 
 	/** Resolve an allow-listed support role, preserving the global fallback. */
 	public function resolve_purpose( string $purpose ): ?array {
-		$routes = apply_filters(
-			'hatnch_purpose_role_routes',
-			array(
-				'general_enquiries'     => 'general_enquiries',
-				'listing_assistance'    => 'business_support',
-				'business_partnerships' => 'partnerships',
-				'technical_question'    => 'business_support',
-			)
-		);
-
-		if ( ! is_array( $routes ) ) {
+		$role = self::role_for_purpose( $purpose );
+		if ( '' === $role ) {
 			return $this->resolve();
 		}
 
-		$routes = array_filter( $routes, 'is_string' );
-		if ( ! isset( $routes[ $purpose ] ) ) {
-			return $this->resolve();
-		}
-
-		$map  = HATNCH_Settings::get( 'purpose_roles', array() );
-		$role = is_array( $map ) && isset( $map[ $purpose ] ) ? sanitize_key( $map[ $purpose ] ) : $routes[ $purpose ];
-
-		$allowed_roles = apply_filters(
-			'hatnch_allowed_contact_roles',
-			array( 'general_enquiries', 'business_support', 'partnerships' )
-		);
-		if ( ! is_array( $allowed_roles ) ) {
-			$allowed_roles = array();
-		}
-
-		$allowed_roles = array_map( 'sanitize_key', $allowed_roles );
-		if ( ! in_array( $role, $allowed_roles, true ) ) {
-			return $this->resolve();
-		}
-
-		$eligible = array_values(
-			array_filter(
-				HATNCH_Contacts::get_active(),
-				static function ( $contact ) use ( $role ) {
-					return isset( $contact['role'] ) && $role === $contact['role'];
-				}
-			)
-		);
+		$eligible = self::contacts_with_role( HATNCH_Contacts::get_active(), $role );
 
 		if ( empty( $eligible ) ) {
 			return $this->resolve();
@@ -112,6 +83,103 @@ final class HATNCH_Routing {
 		}
 
 		return $eligible[0];
+	}
+
+	/**
+	 * Default purpose-to-role routes, after extensions have filtered them.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function default_purpose_roles(): array {
+		$routes = apply_filters( 'hatnch_purpose_role_routes', self::PURPOSE_ROLES );
+
+		return is_array( $routes ) ? array_filter( $routes, 'is_string' ) : array();
+	}
+
+	/**
+	 * Role that serves a purpose, or an empty string when global routing applies.
+	 */
+	private static function role_for_purpose( string $purpose ): string {
+		$routes = self::default_purpose_roles();
+		if ( ! isset( $routes[ $purpose ] ) ) {
+			return '';
+		}
+
+		$map  = HATNCH_Settings::get( 'purpose_roles', array() );
+		$role = is_array( $map ) && isset( $map[ $purpose ] ) ? sanitize_key( $map[ $purpose ] ) : $routes[ $purpose ];
+
+		$allowed_roles = apply_filters(
+			'hatnch_allowed_contact_roles',
+			array( 'general_enquiries', 'business_support', 'partnerships' )
+		);
+		if ( ! is_array( $allowed_roles ) ) {
+			return '';
+		}
+
+		return in_array( $role, array_map( 'sanitize_key', $allowed_roles ), true ) ? $role : '';
+	}
+
+	/**
+	 * Keep only the contacts assigned to a role.
+	 *
+	 * @param array<int,array> $contacts Contacts to filter.
+	 * @param string           $role     Role identifier.
+	 * @return array<int,array>
+	 */
+	private static function contacts_with_role( array $contacts, string $role ): array {
+		return array_values(
+			array_filter(
+				$contacts,
+				static function ( $contact ) use ( $role ) {
+					return isset( $contact['role'] ) && $role === $contact['role'];
+				}
+			)
+		);
+	}
+
+	/**
+	 * Whether global routing can currently reach a contact.
+	 *
+	 * Read-only: it never moves the Round Robin cursor and records no failure.
+	 */
+	public static function has_recipient(): bool {
+		// An extension may supply the contact itself, so its result cannot be predicted here.
+		if ( has_filter( 'hatnch_resolved_contact' ) ) {
+			return true;
+		}
+
+		if ( in_array( HATNCH_Settings::get( 'routing_method', 'direct' ), array( 'random', 'round_robin' ), true ) ) {
+			return array() !== HATNCH_Contacts::get_active();
+		}
+
+		$contact_id = absint( HATNCH_Settings::get( 'default_contact', 0 ) );
+		$contact    = $contact_id > 0 ? HATNCH_Contacts::get( $contact_id ) : null;
+
+		return is_array( $contact ) && 1 === (int) $contact['status'];
+	}
+
+	/**
+	 * Keep only the purposes that can currently reach a contact.
+	 *
+	 * @param string[] $purposes Purpose identifiers.
+	 * @return string[]
+	 */
+	public static function purposes_with_recipient( array $purposes ): array {
+		if ( self::has_recipient() ) {
+			return $purposes;
+		}
+
+		$active = HATNCH_Contacts::get_active();
+
+		return array_values(
+			array_filter(
+				$purposes,
+				static function ( $purpose ) use ( $active ) {
+					$role = self::role_for_purpose( (string) $purpose );
+					return '' !== $role && array() !== self::contacts_with_role( $active, $role );
+				}
+			)
+		);
 	}
 
 	private function resolve_direct(): ?array {

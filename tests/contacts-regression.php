@@ -14,6 +14,7 @@ class WP_Error {
 	public function __construct( $code, $message = '' ) { $this->code = $code; }
 	public function get_error_code() { return $this->code; }
 }
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function sanitize_text_field( $value ) { return trim( strip_tags( (string) $value ) ); }
 function absint( $value ) { return abs( (int) $value ); }
 function current_time( $type ) { return '2026-11-01 00:00:00'; }
@@ -99,4 +100,14 @@ expect( HATNCH_Contacts::save( $data, 999 ) instanceof WP_Error, 'edit of missin
 $invalid = $data;
 $invalid['name'] = '';
 expect( HATNCH_Contacts::save( $invalid ) instanceof WP_Error, 'validation rejects missing name' );
+
+foreach ( array( '60123456789', '+60 12-345 6789', '0060 12 345 6789', "\u{202A}+60\u{00A0}12-345 6789\u{202C}", '+44 (0)20 7946 0958' => '442079460958' ) as $typed => $wanted ) {
+	$input  = is_int( $typed ) ? $wanted : $typed;
+	$wanted = is_int( $typed ) ? '60123456789' : $wanted;
+	expect( $wanted === HATNCH_Contacts::parse_phone( $input ), 'phone accepted: ' . json_encode( $input ) );
+}
+foreach ( array( '0123456789' => 'phone_country_code', '012-345 6789' => 'phone_country_code', '6012' => 'invalid_phone', '6012345678901234' => 'invalid_phone', 'call 60123456789' => 'invalid_phone', '' => 'invalid_phone' ) as $typed => $code ) {
+	$rejected = HATNCH_Contacts::parse_phone( (string) $typed );
+	expect( is_wp_error( $rejected ) && $code === $rejected->get_error_code(), 'phone rejected as ' . $code . ': ' . json_encode( (string) $typed ) );
+}
 echo "PASS: Contact persistence regression suite\n";

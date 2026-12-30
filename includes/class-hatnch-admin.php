@@ -15,6 +15,7 @@ final class HATNCH_Admin {
 		}
 
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'recipient_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_post_hatnch_save_contact', array( __CLASS__, 'save_contact' ) );
 		add_action( 'admin_post_hatnch_toggle_contact', array( __CLASS__, 'toggle_contact' ) );
@@ -54,6 +55,39 @@ final class HATNCH_Admin {
 
 		add_submenu_page( 'hatnch', __( 'General', 'hatnikotni-chat' ), __( 'General', 'hatnikotni-chat' ), 'manage_options', 'hatnch', array( __CLASS__, 'render_general' ) );
 		add_submenu_page( 'hatnch', __( 'Contacts', 'hatnikotni-chat' ), __( 'Contacts', 'hatnikotni-chat' ), 'manage_options', 'hatnch-contacts', array( __CLASS__, 'render_contacts' ) );
+	}
+
+	/** Tell administrators why the enabled button is hidden from visitors. */
+	public static function recipient_notice(): void {
+		$screen    = get_current_screen();
+		$screen_id = $screen ? $screen->id : '';
+
+		if ( 'plugins' !== $screen_id && ! str_contains( $screen_id, 'hatnch' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only form selector; the notice only repeats what the open form is for.
+		$is_new = isset( $_GET['action'] ) && 'new' === sanitize_key( wp_unslash( $_GET['action'] ) );
+		if ( $is_new || ! current_user_can( 'manage_options' ) || empty( HATNCH_Settings::get( 'enabled', true ) ) || HATNCH_WhatsApp::has_recipient() ) {
+			return;
+		}
+
+		if ( array() === HATNCH_Contacts::get_active() ) {
+			$message = __( 'The WhatsApp button is hidden from visitors because there is no active contact to receive them.', 'hatnikotni-chat' );
+			$url     = admin_url( 'admin.php?page=hatnch-contacts&action=new' );
+			$action  = __( 'Add Contact', 'hatnikotni-chat' );
+		} else {
+			$message = __( 'The WhatsApp button is hidden from visitors because no active Default Contact is chosen.', 'hatnikotni-chat' );
+			$url     = admin_url( 'admin.php?page=hatnch-contacts' );
+			$action  = __( 'Choose a Default Contact', 'hatnikotni-chat' );
+		}
+
+		printf(
+			'<div class="notice notice-warning"><p><strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a></p></div>',
+			esc_html__( 'Hatnikotni Chat:', 'hatnikotni-chat' ),
+			esc_html( $message ),
+			esc_url( $url ),
+			esc_html( $action )
+		);
 	}
 
 	/** Render persistent top-level workspace navigation. */
@@ -97,8 +131,17 @@ final class HATNCH_Admin {
 					<p class="hatnch-admin-intro"><?php echo esc_html__( 'Configure how visitors reach your WhatsApp contacts and how the button appears across the site.', 'hatnikotni-chat' ); ?></p>
 				</div>
 				<div class="hatnch-page-header__status">
-					<span class="hatnch-status-badge <?php echo ! empty( $settings['enabled'] ) ? 'is-active' : 'is-inactive'; ?>">
-						<?php echo ! empty( $settings['enabled'] ) ? esc_html__( 'Enabled', 'hatnikotni-chat' ) : esc_html__( 'Disabled', 'hatnikotni-chat' ); ?>
+					<?php $is_reachable = HATNCH_WhatsApp::has_recipient(); ?>
+					<span class="hatnch-status-badge <?php echo ! empty( $settings['enabled'] ) && $is_reachable ? 'is-active' : 'is-inactive'; ?>">
+						<?php
+						if ( empty( $settings['enabled'] ) ) {
+							echo esc_html__( 'Disabled', 'hatnikotni-chat' );
+						} elseif ( $is_reachable ) {
+							echo esc_html__( 'Enabled', 'hatnikotni-chat' );
+						} else {
+							echo esc_html__( 'Hidden: no contact', 'hatnikotni-chat' );
+						}
+						?>
 					</span>
 				</div>
 			</header>
@@ -108,25 +151,6 @@ final class HATNCH_Admin {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag.
 			if ( isset( $_GET['updated'] ) ) {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'hatnikotni-chat' ) . '</p></div>';
-			}
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only error notice flag.
-			if ( isset( $_GET['error'] ) ) {
-				$error_messages = array(
-					'missing_name'         => __( 'Contact name is required.', 'hatnikotni-chat' ),
-					'invalid_phone'        => __( 'Enter a valid WhatsApp number using international digits only, without +, spaces or hyphens.', 'hatnikotni-chat' ),
-					'name_too_long'        => __( 'Contact name must be 100 characters or fewer.', 'hatnikotni-chat' ),
-					'role_too_long'        => __( 'Contact role must be 100 characters or fewer.', 'hatnikotni-chat' ),
-					'description_too_long' => __( 'Contact description must be 255 characters or fewer.', 'hatnikotni-chat' ),
-					'db_update_failed'     => __( 'The contact could not be updated.', 'hatnikotni-chat' ),
-					'db_insert_failed'     => __( 'The contact could not be created.', 'hatnikotni-chat' ),
-					'delete_failed'        => __( 'The contact could not be deleted. Analytics data was left intact.', 'hatnikotni-chat' ),
-					'contact_not_found'    => __( 'The contact no longer exists.', 'hatnikotni-chat' ),
-				);
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only error notice flag, sanitized and allow-listed below.
-				$error_key = sanitize_key( wp_unslash( $_GET['error'] ) );
-				if ( isset( $error_messages[ $error_key ] ) ) {
-					echo '<div class="notice notice-error"><p>' . esc_html( $error_messages[ $error_key ] ) . '</p></div>';
-				}
 			}
 			?>
 
@@ -294,12 +318,15 @@ final class HATNCH_Admin {
 						<td><label><input type="checkbox" name="purpose_routing_enabled" value="1" <?php checked( ! empty( $settings['purpose_routing_enabled'] ) ); ?>> <?php echo esc_html__( 'Enable the purpose chooser for the floating button', 'hatnikotni-chat' ); ?></label><p class="description"><?php echo esc_html__( 'When disabled, the existing global routing and button behavior remain in effect.', 'hatnikotni-chat' ); ?></p></td>
 					</tr>
 					<?php
-					$purpose_map  = is_array( $settings['purpose_roles'] ?? null ) ? $settings['purpose_roles'] : array();
+					$purpose_map  = self::purpose_role_map( $settings );
 					$role_choices = array(
 						'general_enquiries' => __( 'General Enquiries', 'hatnikotni-chat' ),
 						'business_support'  => __( 'Business Support', 'hatnikotni-chat' ),
 						'partnerships'      => __( 'Sales & Partnerships', 'hatnikotni-chat' ),
 					);
+					foreach ( $role_choices as $role_key => $role_name ) {
+						$role_choices[ $role_key ] = self::role_with_contacts( $role_name, $role_key, $contacts );
+					}
 					?>
 					<?php
 					$purpose_names = array(
@@ -309,6 +336,10 @@ final class HATNCH_Admin {
 						'technical_question'    => __( 'Technical Support', 'hatnikotni-chat' ),
 					);
 					?>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Who receives each topic', 'hatnikotni-chat' ); ?></th>
+						<td><p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact.', 'hatnikotni-chat' ); ?></p></td>
+					</tr>
 					<?php foreach ( $purpose_names as $purpose_key => $purpose_name ) : ?>
 						<tr>
 							<th scope="row">
@@ -391,6 +422,7 @@ final class HATNCH_Admin {
 			'routing_method'          => $method,
 			'purpose_routing_enabled' => isset( $_POST['purpose_routing_enabled'] ),
 			'purpose_roles'           => array(),
+			'purpose_roles_reviewed'  => true,
 			'support_email'           => isset( $_POST['support_email'] ) ? sanitize_email( wp_unslash( $_POST['support_email'] ) ) : '',
 			'support_url'             => isset( $_POST['support_url'] ) ? esc_url_raw( wp_unslash( $_POST['support_url'] ), array( 'http', 'https' ) ) : '',
 		);
@@ -399,10 +431,11 @@ final class HATNCH_Admin {
 		$posted_routes = isset( $_POST['purpose_roles'] ) && is_array( $_POST['purpose_roles'] )
 			? map_deep( wp_unslash( $_POST['purpose_roles'] ), 'sanitize_key' )
 			: array();
-		foreach ( array( 'general_enquiries', 'listing_assistance', 'business_partnerships', 'technical_question' ) as $purpose_id ) {
+		foreach ( self::purpose_role_map( HATNCH_Settings::all() ) as $purpose_id => $current_role ) {
 			$settings['purpose_roles'][ $purpose_id ] = self::sanitize_purpose_role(
 				$posted_routes[ $purpose_id ] ?? '',
-				$allowed_roles
+				$allowed_roles,
+				$current_role
 			);
 		}
 		update_option( 'hatnch_settings', $settings, false );
@@ -425,12 +458,60 @@ final class HATNCH_Admin {
 	}
 
 	/**
-	 * Return an allowed purpose role or the safe default.
+	 * Purpose-to-role map shown in the form: saved choices over the routing defaults.
 	 *
-	 * @param mixed    $candidate     Submitted role value.
-	 * @param string[] $allowed_roles Allowed role identifiers.
-	 * @return string
+	 * Before 0.1.32, the first save stored General Enquiries for every purpose
+	 * without the administrator choosing it. While purpose routing is off, that
+	 * untouched map is treated as unset, so the real defaults are offered.
+	 *
+	 * @param array $settings Plugin settings.
+	 * @return array<string,string>
 	 */
+	private static function purpose_role_map( array $settings ): array {
+		$saved = is_array( $settings['purpose_roles'] ?? null ) ? $settings['purpose_roles'] : array();
+
+		if ( empty( $settings['purpose_roles_reviewed'] ) && empty( $settings['purpose_routing_enabled'] ) && array( 'general_enquiries' ) === array_values( array_unique( $saved ) ) ) {
+			$saved = array();
+		}
+
+		$routes = HATNCH_Routing::default_purpose_roles();
+		$map    = array();
+		foreach ( HATNCH_Routing::PURPOSE_ROLES as $purpose => $built_in ) {
+			$map[ $purpose ] = $built_in;
+			foreach ( array( $saved[ $purpose ] ?? '', $routes[ $purpose ] ?? '' ) as $role ) {
+				if ( in_array( $role, HATNCH_Routing::PURPOSE_ROLES, true ) ) {
+					$map[ $purpose ] = $role;
+					break;
+				}
+			}
+		}
+
+		return $map;
+	}
+
+	/**
+	 * Role name followed by the active contacts who hold it.
+	 *
+	 * @param string $role_name Translated role name.
+	 * @param string $role      Role identifier.
+	 * @param array  $contacts  All contacts.
+	 */
+	private static function role_with_contacts( string $role_name, string $role, array $contacts ): string {
+		$names = array();
+		foreach ( $contacts as $contact ) {
+			if ( 1 === (int) $contact['status'] && $role === $contact['role'] ) {
+				$names[] = $contact['name'];
+			}
+		}
+
+		return sprintf(
+			/* translators: 1: contact role, 2: names of the active contacts with that role. */
+			__( '%1$s (%2$s)', 'hatnikotni-chat' ),
+			$role_name,
+			$names ? implode( ', ', $names ) : __( 'no contact has this role', 'hatnikotni-chat' )
+		);
+	}
+
 	/**
 	 * Human-readable label for a routing failure reason.
 	 */
@@ -457,13 +538,20 @@ final class HATNCH_Admin {
 		return substr( $value, 0, $limit );
 	}
 
-	private static function sanitize_purpose_role( $candidate, array $allowed_roles ): string {
+	/**
+	 * Return an allowed purpose role, or the current role when the value is missing or invalid.
+	 *
+	 * @param mixed    $candidate     Submitted role value.
+	 * @param string[] $allowed_roles Allowed role identifiers.
+	 * @param string   $current_role  Role to keep otherwise.
+	 */
+	private static function sanitize_purpose_role( $candidate, array $allowed_roles, string $current_role ): string {
 		if ( ! is_scalar( $candidate ) ) {
-			return 'general_enquiries';
+			return $current_role;
 		}
 
 		$role = sanitize_key( (string) $candidate );
-		return in_array( $role, $allowed_roles, true ) ? $role : 'general_enquiries';
+		return in_array( $role, $allowed_roles, true ) ? $role : $current_role;
 	}
 
 	public static function render_contacts(): void {
@@ -484,7 +572,7 @@ final class HATNCH_Admin {
 				<div>
 					<p class="hatnch-eyebrow"><?php echo esc_html__( 'Contact management', 'hatnikotni-chat' ); ?></p>
 					<h1><?php echo esc_html__( 'Contacts', 'hatnikotni-chat' ); ?></h1>
-					<p class="hatnch-admin-intro"><?php echo esc_html__( 'Manage the people or teams who receive WhatsApp enquiries. Phone numbers use international digits-only format.', 'hatnikotni-chat' ); ?></p>
+					<p class="hatnch-admin-intro"><?php echo esc_html__( 'Manage the people or teams who receive WhatsApp enquiries. Phone numbers need a country code.', 'hatnikotni-chat' ); ?></p>
 				</div>
 				<?php if ( ! $editing && ! $is_new ) : ?>
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts&action=new' ) ); ?>" class="hatnch-button hatnch-button--secondary"><?php echo esc_html__( 'Add Contact', 'hatnikotni-chat' ); ?></a>
@@ -494,7 +582,15 @@ final class HATNCH_Admin {
 
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag. ?>
 			<?php if ( isset( $_GET['updated'] ) ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Contact saved.', 'hatnikotni-chat' ); ?></p></div>
+				<div class="notice notice-success is-dismissible">
+					<p>
+						<?php echo esc_html__( 'Contact saved.', 'hatnikotni-chat' ); ?>
+						<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag. ?>
+						<?php if ( isset( $_GET['default_set'] ) ) : ?>
+							<?php echo esc_html__( 'It is now the Default Contact, because it is the only active contact.', 'hatnikotni-chat' ); ?>
+						<?php endif; ?>
+					</p>
+				</div>
 			<?php endif; ?>
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag. ?>
 			<?php if ( isset( $_GET['default_changed'] ) ) : ?>
@@ -503,8 +599,15 @@ final class HATNCH_Admin {
 				</div>
 			<?php endif; ?>
 
+			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only error status, allow-listed below. ?>
+			<?php $contact_error = isset( $_GET['error'] ) ? sanitize_key( wp_unslash( $_GET['error'] ) ) : ''; ?>
+			<?php $form_errors = self::contact_form_errors(); ?>
+			<?php if ( isset( $form_errors[ $contact_error ] ) ) : ?>
+				<div class="notice notice-error"><p><?php echo esc_html( $form_errors[ $contact_error ]['message'] ); ?></p></div>
+			<?php endif; ?>
+
 			<?php if ( $editing || $is_new ) : ?>
-				<?php self::render_contact_form( $editing ); ?>
+				<?php self::render_contact_form( $editing, $contact_error ); ?>
 			<?php endif; ?>
 
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only result flag. ?>
@@ -513,8 +616,6 @@ final class HATNCH_Admin {
 					<p><?php echo esc_html__( 'Contact deleted. Historical analytics events were retained without contact identification.', 'hatnikotni-chat' ); ?></p>
 				</div>
 			<?php endif; ?>
-			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only error status, allow-listed below. ?>
-			<?php $contact_error = isset( $_GET['error'] ) ? sanitize_key( wp_unslash( $_GET['error'] ) ) : ''; ?>
 			<?php if ( 'delete_failed' === $contact_error ) : ?>
 				<div class="notice notice-error"><p><?php echo esc_html__( 'The contact could not be deleted. Analytics data was left intact.', 'hatnikotni-chat' ); ?></p></div>
 			<?php elseif ( 'contact_not_found' === $contact_error ) : ?>
@@ -605,7 +706,18 @@ final class HATNCH_Admin {
 												<?php endif; ?>
 											</div>
 										</td>
-										<td><span class="hatnch-mono"><?php echo esc_html( $contact['phone'] ); ?></span></td>
+										<td>
+											<span class="hatnch-mono"><?php echo esc_html( $contact['phone'] ); ?></span>
+											<?php $phone_check = HATNCH_Contacts::parse_phone( (string) $contact['phone'] ); ?>
+											<?php if ( is_wp_error( $phone_check ) ) : ?>
+												<span class="hatnch-table-meta hatnch-field-error"><?php echo esc_html( $phone_check->get_error_message() ); ?></span>
+											<?php else : ?>
+												<a class="hatnch-test-number" href="<?php echo esc_url( HATNCH_WhatsApp::build_url( $phone_check ) ); ?>" target="_blank" rel="noopener noreferrer">
+													<?php echo esc_html__( 'Test this number', 'hatnikotni-chat' ); ?>
+													<span class="screen-reader-text"><?php echo esc_html( $contact['name'] ); ?></span>
+												</a>
+											<?php endif; ?>
+										</td>
 										<td><?php echo esc_html( $contact['role'] ); ?></td>
 										<td>
 											<span class="hatnch-status-badge <?php echo 1 === (int) $contact['status'] ? 'is-active' : 'is-inactive'; ?>">
@@ -623,7 +735,62 @@ final class HATNCH_Admin {
 		<?php
 	}
 
-	private static function render_contact_form( ?array $contact ): void {
+	/**
+	 * Errors that belong to the contact form, with the field each one is about.
+	 *
+	 * @return array<string,array{field:string,message:string}>
+	 */
+	private static function contact_form_errors(): array {
+		return array(
+			'missing_name'         => array(
+				'field'   => 'name',
+				'message' => __( 'Contact name is required.', 'hatnikotni-chat' ),
+			),
+			'name_too_long'        => array(
+				'field'   => 'name',
+				'message' => __( 'Contact name must be 100 characters or fewer.', 'hatnikotni-chat' ),
+			),
+			'phone_country_code'   => array(
+				'field'   => 'phone',
+				'message' => __( 'Start the number with its country code. For example, a Malaysian number 012-345 6789 becomes 60123456789.', 'hatnikotni-chat' ),
+			),
+			'invalid_phone'        => array(
+				'field'   => 'phone',
+				'message' => __( 'Enter a valid WhatsApp number with its country code: 8 to 15 digits. Spaces, hyphens and + are allowed.', 'hatnikotni-chat' ),
+			),
+			'role_too_long'        => array(
+				'field'   => 'role',
+				'message' => __( 'Contact role must be 100 characters or fewer.', 'hatnikotni-chat' ),
+			),
+			'description_too_long' => array(
+				'field'   => 'description',
+				'message' => __( 'Contact description must be 255 characters or fewer.', 'hatnikotni-chat' ),
+			),
+			'db_update_failed'     => array(
+				'field'   => '',
+				'message' => __( 'The contact could not be updated.', 'hatnikotni-chat' ),
+			),
+			'db_insert_failed'     => array(
+				'field'   => '',
+				'message' => __( 'The contact could not be created.', 'hatnikotni-chat' ),
+			),
+		);
+	}
+
+	/** Key of the short-lived copy of a rejected contact form, per administrator. */
+	private static function contact_draft_key(): string {
+		return 'hatnch_contact_draft_' . get_current_user_id();
+	}
+
+	/** Show the error for one contact form field, if it is the field that failed. */
+	private static function render_field_error( string $field, string $error ): void {
+		$errors = self::contact_form_errors();
+		if ( isset( $errors[ $error ] ) && $field === $errors[ $error ]['field'] ) {
+			printf( '<p class="hatnch-field-error" id="hatnch-%1$s-error">%2$s</p>', esc_attr( $field ), esc_html( $errors[ $error ]['message'] ) );
+		}
+	}
+
+	private static function render_contact_form( ?array $contact, string $error = '' ): void {
 		$contact = $contact ?? array(
 			'id'          => 0,
 			'name'        => '',
@@ -634,6 +801,17 @@ final class HATNCH_Admin {
 			'weight'      => 1,
 			'sort_order'  => 0,
 		);
+
+		// After a rejected save, show what the administrator typed instead of an empty form.
+		$draft = get_transient( self::contact_draft_key() );
+		if ( is_array( $draft ) ) {
+			delete_transient( self::contact_draft_key() );
+			if ( '' !== $error && absint( $draft['id'] ?? 0 ) === absint( $contact['id'] ) ) {
+				$contact = array_merge( $contact, $draft );
+			}
+		}
+		$form_errors   = self::contact_form_errors();
+		$invalid_field = $form_errors[ $error ]['field'] ?? '';
 		?>
 		<section class="hatnch-panel hatnch-contact-form">
 			<div class="hatnch-panel__header">
@@ -650,12 +828,14 @@ final class HATNCH_Admin {
 				<div class="hatnch-contact-grid">
 					<div class="hatnch-field">
 						<label for="hatnch-name"><?php echo esc_html__( 'Name', 'hatnikotni-chat' ); ?> <span class="hatnch-required-mark" aria-hidden="true">*</span><span class="screen-reader-text"><?php echo esc_html__( '(required)', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-name" name="name" type="text" maxlength="100" required aria-required="true" autocomplete="name" value="<?php echo esc_attr( $contact['name'] ); ?>">
+						<input id="hatnch-name" name="name" type="text" maxlength="100" required aria-required="true" autocomplete="off" value="<?php echo esc_attr( $contact['name'] ); ?>"<?php echo 'name' === $invalid_field ? ' aria-invalid="true" aria-describedby="hatnch-name-error"' : ''; ?>>
+						<?php self::render_field_error( 'name', $error ); ?>
 					</div>
 					<div class="hatnch-field">
 						<label for="hatnch-phone"><?php echo esc_html__( 'WhatsApp Number', 'hatnikotni-chat' ); ?> <span class="hatnch-required-mark" aria-hidden="true">*</span><span class="screen-reader-text"><?php echo esc_html__( '(required)', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-phone" name="phone" type="tel" maxlength="20" inputmode="numeric" pattern="[0-9]{8,20}" placeholder="<?php echo esc_attr__( '601234567890', 'hatnikotni-chat' ); ?>" required aria-required="true" autocomplete="tel-national" value="<?php echo esc_attr( $contact['phone'] ); ?>">
-						<p class="description"><?php echo esc_html__( 'International digits only, without +, spaces or hyphens.', 'hatnikotni-chat' ); ?></p>
+						<input id="hatnch-phone" name="phone" type="tel" maxlength="40" inputmode="tel" placeholder="<?php echo esc_attr__( '601234567890', 'hatnikotni-chat' ); ?>" required aria-required="true" autocomplete="off" value="<?php echo esc_attr( $contact['phone'] ); ?>" aria-describedby="hatnch-phone-help<?php echo 'phone' === $invalid_field ? ' hatnch-phone-error' : ''; ?>"<?php echo 'phone' === $invalid_field ? ' aria-invalid="true"' : ''; ?>>
+						<?php self::render_field_error( 'phone', $error ); ?>
+						<p class="description" id="hatnch-phone-help"><?php echo esc_html__( 'Include the country code. Spaces, hyphens and + are fine.', 'hatnikotni-chat' ); ?></p>
 					</div>
 					<div class="hatnch-field">
 						<label for="hatnch-role"><?php echo esc_html__( 'Role', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
@@ -664,6 +844,7 @@ final class HATNCH_Admin {
 					<div class="hatnch-field">
 						<label for="hatnch-description"><?php echo esc_html__( 'Description', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
 						<input id="hatnch-description" name="description" type="text" maxlength="255" placeholder="<?php echo esc_attr__( 'Short internal note about this contact.', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $contact['description'] ); ?>">
+						<?php self::render_field_error( 'description', $error ); ?>
 					</div>
 					<div class="hatnch-field">
 						<label for="hatnch-sort-order"><?php echo esc_html__( 'Sort Order', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
@@ -671,28 +852,6 @@ final class HATNCH_Admin {
 						<p class="description"><?php echo esc_html__( 'Lower numbers appear first in the admin and round-robin sequence.', 'hatnikotni-chat' ); ?></p>
 					</div>
 				</div>
-				</div><!-- /.hatnch-tab-panel routing -->
-				<div class="hatnch-tab-panel" id="hatnch-pane-integrations" role="tabpanel" aria-labelledby="hatnch-tab-integrations" data-hatnch-pane="integrations" hidden>
-					<section class="hatnch-panel">
-						<div class="hatnch-panel__header"><div><h2><?php echo esc_html__( 'Extension modules', 'hatnikotni-chat' ); ?></h2><p><?php echo esc_html__( 'Optional modules can add site-specific features without changing the core plugin.', 'hatnikotni-chat' ); ?></p></div></div>
-						<?php $extension_panels = apply_filters( 'hatnch_admin_extension_panels', array() ); ?>
-						<?php if ( is_array( $extension_panels ) && ! empty( $extension_panels ) ) : ?>
-							<?php foreach ( $extension_panels as $extension_panel ) : ?>
-								<?php
-								if ( ! is_array( $extension_panel ) || empty( $extension_panel['callback'] ) || ! is_callable( $extension_panel['callback'] ) ) {
-									continue;
-								}
-								?>
-								<section class="hatnch-extension-panel">
-									<h3><?php echo esc_html( $extension_panel['title'] ?? __( 'Extension', 'hatnikotni-chat' ) ); ?></h3>
-									<?php call_user_func( $extension_panel['callback'] ); ?>
-								</section>
-							<?php endforeach; ?>
-						<?php else : ?>
-							<p class="description"><?php echo esc_html__( 'No extension modules are currently providing settings.', 'hatnikotni-chat' ); ?></p>
-						<?php endif; ?>
-					</section>
-				</div><!-- /.hatnch-tab-panel integrations -->
 				<div class="hatnch-form-actions">
 					<?php submit_button( $contact['id'] ? __( 'Update Contact', 'hatnikotni-chat' ) : __( 'Add Contact', 'hatnikotni-chat' ), 'primary', '', false ); ?>
 					<a class="hatnch-button hatnch-button--ghost" href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts' ) ); ?>"><?php echo esc_html__( 'Cancel', 'hatnikotni-chat' ); ?></a>
@@ -731,9 +890,40 @@ final class HATNCH_Admin {
 		);
 
 		$result = HATNCH_Contacts::save( $data, $id );
-		$url    = is_wp_error( $result ) ? admin_url( 'admin.php?page=hatnch-contacts&error=' . rawurlencode( $result->get_error_code() ) ) : admin_url( 'admin.php?page=hatnch-contacts&updated=1' );
-		wp_safe_redirect( $url );
+		if ( is_wp_error( $result ) ) {
+			set_transient( self::contact_draft_key(), array_merge( $data, array( 'id' => $id ) ), 5 * MINUTE_IN_SECONDS );
+			$form = $id > 0 ? '&edit=' . $id : '&action=new';
+			wp_safe_redirect( admin_url( 'admin.php?page=hatnch-contacts' . $form . '&error=' . rawurlencode( $result->get_error_code() ) ) );
+			exit;
+		}
+
+		$default_set = self::adopt_only_contact( $result ) ? '&default_set=1' : '';
+		wp_safe_redirect( admin_url( 'admin.php?page=hatnch-contacts&updated=1' . $default_set ) );
 		exit;
+	}
+
+	/**
+	 * Make a contact the default when no usable default exists and nobody else is active.
+	 *
+	 * With a single active contact there is nothing to choose, and without a
+	 * default, Direct routing reaches nobody. With several, the administrator decides.
+	 *
+	 * @param int $id Contact that was just saved or activated.
+	 * @return bool True when the default changed.
+	 */
+	private static function adopt_only_contact( int $id ): bool {
+		$active = HATNCH_Contacts::get_active();
+		if ( 1 !== count( $active ) || (int) $active[0]['id'] !== $id ) {
+			return false;
+		}
+
+		$settings = HATNCH_Settings::all();
+		if ( absint( $settings['default_contact'] ?? 0 ) === $id ) {
+			return false;
+		}
+
+		$settings['default_contact'] = $id;
+		return update_option( 'hatnch_settings', $settings, false );
 	}
 
 	public static function delete_contact(): void {
@@ -824,7 +1014,8 @@ final class HATNCH_Admin {
 			exit;
 		}
 
-		wp_safe_redirect( admin_url( 'admin.php?page=hatnch-contacts&updated=1' ) );
+		$default_set = $make_active && self::adopt_only_contact( $id ) ? '&default_set=1' : '';
+		wp_safe_redirect( admin_url( 'admin.php?page=hatnch-contacts&updated=1' . $default_set ) );
 		exit;
 	}
 }

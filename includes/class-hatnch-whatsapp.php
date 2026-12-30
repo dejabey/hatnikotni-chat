@@ -28,7 +28,8 @@ final class HATNCH_WhatsApp {
 		}
 
 		if ( '' !== $message ) {
-			$args['hatnch_message'] = $message;
+			// add_query_arg() does not encode values; an unencoded & or # would cut the message short.
+			$args['hatnch_message'] = rawurlencode( $message );
 		}
 
 		return add_query_arg( $args, admin_url( 'admin-post.php' ) );
@@ -83,6 +84,15 @@ final class HATNCH_WhatsApp {
 			exit;
 		}
 
+		if ( false !== strpos( $url, '%0A' ) ) {
+			// wp_redirect() strips encoded line breaks, which would join the lines of the message.
+			// The URL is safe to send as is: a fixed host, digits only, and a fully encoded message.
+			status_header( 302 );
+			header( 'X-Redirect-By: Hatnikotni Chat' );
+			header( 'Location: ' . $url, true, 302 );
+			exit;
+		}
+
 		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Destination is a locally constructed wa.me URL from a normalized phone number.
 		wp_redirect( $url, 302, 'Hatnikotni Chat' );
 		exit;
@@ -98,7 +108,7 @@ final class HATNCH_WhatsApp {
 		$url = 'https://wa.me/' . $phone;
 
 		if ( '' !== $message ) {
-			$url = add_query_arg( 'text', $message, $url );
+			$url .= '?text=' . rawurlencode( str_replace( array( "\r\n", "\r" ), "\n", $message ) );
 		}
 
 		return $url;
@@ -178,6 +188,11 @@ final class HATNCH_WhatsApp {
 		}
 
 		if ( ! $show_desktop && ! $show_mobile ) {
+			return;
+		}
+
+		// A button that reaches nobody would only send visitors to the home page.
+		if ( ! self::has_recipient() ) {
 			return;
 		}
 
@@ -271,10 +286,14 @@ final class HATNCH_WhatsApp {
 				<?php endif; ?>
 			</div>
 			<?php if ( $purpose_enabled ) : ?>
+				<?php
+				$purposes = self::purpose_definitions();
+				$purposes = array_intersect_key( $purposes, array_flip( HATNCH_Routing::purposes_with_recipient( array_keys( $purposes ) ) ) );
+				?>
 				<div class="hatnch-purpose-panel" id="hatnch-purpose-panel" role="dialog" aria-modal="false" aria-labelledby="hatnch-purpose-title" hidden>
 					<div class="hatnch-purpose-panel__header"><h2 id="hatnch-purpose-title"><?php echo esc_html__( 'How can we help?', 'hatnikotni-chat' ); ?></h2><button type="button" data-hatnch-purpose-close aria-label="<?php echo esc_attr__( 'Close', 'hatnikotni-chat' ); ?>">×</button></div>
 					<p><?php echo esc_html__( 'Choose a topic to continue to WhatsApp.', 'hatnikotni-chat' ); ?></p>
-					<?php foreach ( self::purpose_definitions() as $purpose_id => $purpose_definition ) : ?>
+					<?php foreach ( $purposes as $purpose_id => $purpose_definition ) : ?>
 						<a class="hatnch-purpose-option" target="_blank" rel="noopener noreferrer" href="<?php echo esc_url( add_query_arg( 'hatnch_purpose', $purpose_id, $url ) ); ?>"><?php echo esc_html( $purpose_definition['label'] ); ?></a>
 					<?php endforeach; ?>
 					<p class="hatnch-purpose-note"><?php echo esc_html__( 'For complex matters, use the support channel provided by this website.', 'hatnikotni-chat' ); ?></p>
@@ -328,6 +347,17 @@ final class HATNCH_WhatsApp {
 	private static function purpose_label( string $purpose ): string {
 		$definitions = self::purpose_definitions();
 		return isset( $definitions[ $purpose ]['label'] ) ? $definitions[ $purpose ]['label'] : __( 'an enquiry', 'hatnikotni-chat' );
+	}
+
+	/**
+	 * Whether the floating button can currently reach at least one contact.
+	 */
+	public static function has_recipient(): bool {
+		if ( (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false ) ) {
+			return array() !== HATNCH_Routing::purposes_with_recipient( array_keys( self::purpose_definitions() ) );
+		}
+
+		return HATNCH_Routing::has_recipient();
 	}
 
 	private static function frontend_enabled(): bool {

@@ -1,6 +1,39 @@
-# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
+# CURRENT PROJECT STATE — 2026-12-30 ~23:00 MYT (0.1.32 candidate: five UX fixes)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.
+
+- **Decision (owner, 2026-12-30 22:51 MYT):** fix the five main findings of the 0.1.31 UX review in 0.1.32 before the first WordPress.org SVN upload. **Do not upload 0.1.31 to SVN.** This replaces the 0.1.31 SVN instruction below.
+- **0.1.32 on `dev/0.1.32`: candidate, in PR #12 to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
+- **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium), not on staging:** `tests/visitor-routing-integration.php` passed, and the five flows were run in a browser. No WhatsApp message was sent. Safari, Firefox and phones were not tested.
+- **Staging, first candidate (commit `5899dbd`, CI #962, artifact `18250971979`, outer SHA-256 `784E2692E55D09885BD954F5C34B5BCCE21CBE6BEE2ECD1E498AF26B008DC136`, owner's check printed "lulus"): owner-reported on 2026-12-30, WordPress 7.2.** 12 of 15 checks passed, iPhone was skipped, and two were marked failed:
+  - *Message on one line.* The screenshot shows WhatsApp's intermediate web page with "harga? Pesanan #12". `wp_redirect()` would have removed the line break without leaving a space, so the break most likely reached WhatsApp and only that page draws it as a space. The owner then opened a `wa.me` link with the same text (not through the plugin) and saw two lines in the chat box, so WhatsApp keeps the break: resolved, no code change.
+  - *Topics show "no active contact" after the settings were restored.* The same text is in the owner's screenshot of the Routing tab. The text only means that no active contact has that role; no setting was lost as far as the screenshots show. The wording was misleading and has been changed.
+- **Staging, second candidate (commit `bb6f81a`, CI #964, artifact `18253823046`, outer SHA-256 `083C75E3114B6C1BAA93E48A221F9BF5824A9F56964217E393F2EE6E5060E6A8`): CONFIRMED, owner-reported "lulus" on 2026-12-30 23:44 MYT** for the hash check and the repeated topics test. Only the wording, translations and tests changed after `5899dbd`, so the other checks were not repeated. The installed files were not hashed. iPhone/Safari was not tested.
+- **After that test only `readme.txt` changed in the package** ("Tested up to: 7.2"). The commit that contains this line is the release candidate; use the CI package built from it, and do not add commits before the release.
+- **Production runtime: PENDING** (production still runs 0.1.31).
+- **Check on sites that already use the plugin:** contacts flagged in the contact list for a missing country code, and the four topics under Routing if purpose routing is on. An all-General map in use is deliberately left alone.
+- **Not in 0.1.32, from the same review:** white text on `#25d366` in admin buttons (1.98:1), theme link underline leaking beside the floating button, overlap of the privacy badge with the main button, two panels open at once, analytics wording, and the contact table on phones.
+- **Next**, each with the owner's approval: merge, tag and Release `v0.1.32`, production, SVN upload. Offset settings move to 0.1.33.
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~19:45 MYT (0.1.31 released and on production)
+
+> Supersedes the sections below where they conflict.
+
+- **`main` = 0.1.31** @ `b27e775e393ab4975858e0f08fc8e81099fa31d9` (PR #11, merged with owner approval on 2026-12-22; CI #958 passed).
+- **Tag and release: CONFIRMED.** `v0.1.31` points to that commit. [Release v0.1.31](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.31) was published by the owner at 18:17 MYT and is marked Latest. Asset SHA-256 `4C457BF1980AABA322A840954DAA337B081DAE39329A4CF502AD39C6FB2F4F35` (GitHub's digest matches the tested inner ZIP from CI #954).
+- **Production version: CONFIRMED** (read through WPVibe after installation): perlis.xyz runs 0.1.31, active, in the folder `hatnikotni-chat`.
+- **Production runtime: CONFIRMED (owner-reported "production ok", 19:42 MYT)** for the glyph, link to WhatsApp, privacy card and existing contacts. The server files were not hashed.
+- **CKR:** an update for v0.1.31 was handed to the owner on 2026-12-22 (README row and one sentence in the contract; no interface change).
+- **Next: first WordPress.org SVN upload**, PENDING, needs the owner's explicit approval. `trunk/` and `tags/0.1.31/` come from the contents of the v0.1.31 release ZIP; the images in `.wordpress-org/` go to the top-level `assets/`.
+- **Next development:** `dev/0.1.32`, floating widget offset settings (not started).
+
+---
+
+# CURRENT PROJECT STATE — 2026-12-22 ~17:25 MYT (0.1.31 candidate: generic message glyph)
+
+> Supersedes the sections below where they conflict.
 
 - **0.1.31 on `dev/0.1.31`: release candidate, not merged, tagged or released.** The owner asked on 2026-12-22 to replace the floating button's glyph now. Its path had the shape of WhatsApp's telephone logo; it is now a generic message bubble matching the WordPress.org icon. No other runtime change.
 - **Scope change:** the floating widget offset settings move to 0.1.32, so this small fix can ship on its own.

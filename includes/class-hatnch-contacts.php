@@ -46,6 +46,35 @@ final class HATNCH_Contacts {
 		return preg_replace( '/\D+/', '', $phone ) ?? '';
 	}
 
+	/**
+	 * Convert a typed phone number to the digits WhatsApp expects.
+	 *
+	 * Accepts common formatting: +, spaces, hyphens, dots, parentheses, a 00
+	 * prefix and the optional trunk zero in numbers such as +44 (0)20.
+	 *
+	 * @param string $phone Number as typed.
+	 * @return string|WP_Error Digits with country code, or the reason it was rejected.
+	 */
+	public static function parse_phone( string $phone ): string|WP_Error {
+		// Numbers copied from phones and web pages often carry invisible characters.
+		$phone = trim( preg_replace( '/[\p{Z}\p{Cf}]+/u', ' ', $phone ) ?? '' );
+
+		if ( preg_match( '/^\+?[0-9 ().\-]+$/', $phone ) ) {
+			$digits = self::normalize_phone( str_replace( '(0)', '', $phone ) );
+			$digits = str_starts_with( $digits, '00' ) ? substr( $digits, 2 ) : $digits;
+
+			if ( str_starts_with( $digits, '0' ) ) {
+				return new WP_Error( 'phone_country_code', __( 'Start the number with its country code. For example, a Malaysian number 012-345 6789 becomes 60123456789.', 'hatnikotni-chat' ) );
+			}
+
+			if ( preg_match( '/^[0-9]{8,15}$/', $digits ) ) {
+				return $digits;
+			}
+		}
+
+		return new WP_Error( 'invalid_phone', __( 'Enter a valid WhatsApp number with its country code: 8 to 15 digits. Spaces, hyphens and + are allowed.', 'hatnikotni-chat' ) );
+	}
+
 	public static function get( int $id ): ?array {
 		global $wpdb;
 
@@ -96,8 +125,7 @@ final class HATNCH_Contacts {
 		global $wpdb;
 
 		$name        = sanitize_text_field( $data['name'] ?? '' );
-		$raw_phone   = (string) ( $data['phone'] ?? '' );
-		$phone       = self::normalize_phone( $raw_phone );
+		$phone       = self::parse_phone( (string) ( $data['phone'] ?? '' ) );
 		$role        = sanitize_text_field( $data['role'] ?? '' );
 		$description = sanitize_text_field( $data['description'] ?? '' );
 		$status      = ! empty( $data['status'] ) ? 1 : 0;
@@ -108,8 +136,8 @@ final class HATNCH_Contacts {
 			return new WP_Error( 'missing_name', __( 'Contact name is required.', 'hatnikotni-chat' ) );
 		}
 
-		if ( ! preg_match( '/^[0-9]{8,20}$/', $raw_phone ) || $phone !== $raw_phone ) {
-			return new WP_Error( 'invalid_phone', __( 'Enter a valid WhatsApp number using international digits only, without +, spaces or hyphens.', 'hatnikotni-chat' ) );
+		if ( ! is_string( $phone ) ) {
+			return $phone;
 		}
 
 		if ( self::text_length( $name ) > 100 ) {

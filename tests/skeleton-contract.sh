@@ -124,7 +124,7 @@ plugin_version=$(sed -n '/^ \* Version:/s/^ \* Version: //p' hatnikotni-chat.php
 stable_tag=$(sed -n '/^Stable tag:/s/^Stable tag: //p' readme.txt | head -n 1)
 [ -n "$plugin_version" ] && [ "$stable_tag" = "$plugin_version" ] || fail "Stable tag must match plugin header version ($plugin_version)"
 grep -qx "Contributors: zaryl" readme.txt || fail "readme.txt Contributors line missing"
-grep -q "Tested up to: 7.1" readme.txt || fail "Tested up to header missing or stale"
+grep -q "Tested up to: 7.2" readme.txt || fail "Tested up to header missing or stale"
 grep -q "Domain Path: /languages" hatnikotni-chat.php || fail "Plugin language directory header missing"
 if grep -q "load_plugin_textdomain" hatnikotni-chat.php; then fail "Do not manually load WordPress.org translations on init"; fi
 grep -q "Analytics accepted." includes/class-hatnch-whatsapp.php || fail "English source consent message missing"
@@ -170,5 +170,11 @@ grep -q "^== External services ==" readme.txt || fail "readme.txt must document 
 grep -q "https://www.whatsapp.com/legal/privacy-policy" readme.txt || fail "External services section must link WhatsApp's privacy policy"
 # Malay consent wording must survive machine translation (GTranslate turned "Terima" into "Thank you", 2026-11-19).
 grep -q -A1 '^msgid "Accept"$' languages/hatnikotni-chat-ms_MY.po && grep -A1 '^msgid "Accept"$' languages/hatnikotni-chat-ms_MY.po | grep -q 'msgstr "Setuju"' || fail "Malay Accept must be 'Setuju' (unambiguous under machine translation)"
+# 0.1.32: messages must be encoded, and no button may lead visitors to the home page.
+grep -Fq "'?text=' . rawurlencode(" includes/class-hatnch-whatsapp.php || fail "Pre-filled message must be URL-encoded"
+grep -Fq "rawurlencode( \$message )" includes/class-hatnch-whatsapp.php || fail "Click endpoint message must be URL-encoded"
+grep -q "HATNCH_Routing::has_recipient()" includes/class-hatnch-shortcode.php || fail "Shortcode must not render without a recipient"
+[ "$(grep -c 'id="hatnch-pane-integrations"' includes/class-hatnch-admin.php)" -eq 1 ] || fail "Extensions panel must exist once, outside the contact form"
+test -f tests/visitor-routing-integration.php || fail "Visitor routing integration test missing"
 php tests/contacts-regression.php
 echo "PASS: Hatnikotni Chat contracts"
