@@ -1,3 +1,23 @@
+# CURRENT PROJECT STATE — 2026-12-31 (0.1.33 candidate: admin redesign)
+
+> **Start here in a new session.** The 0.1.32 section below still applies to PR #12.
+
+- **Request (owner, 2026-12-30 23:45 MYT):** redesign the admin to be more modern and easier to navigate. The scope and version number were chosen by Claude: 0.1.33, separate from 0.1.32.
+- **0.1.33 on `dev/0.1.33`: candidate, stacked on `dev/0.1.32`; not merged, tagged or released.** PR #13 still targets `dev/0.1.32`; point it at `main` with the owner's approval. See `CHANGELOG.md` for the changes.
+- **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium):** `tests/visitor-routing-integration.php` (extended for the new screens), `tests/skeleton-contract.sh`, PHPCS, and a scripted browser run of saving, section switching, Back, unsaved-changes warning, contact actions, form errors, export and deletion. English and Malay at 1440 and 390 px had no horizontal overflow. Text contrast measured at least 4.5:1 on the settings and contact-list screens.
+- **First 0.1.33 candidate on plugincuaca (commit `0dc6437`, CI #971, artifact `18255999159`, outer SHA-256 `E51D1E6B0677E7B10A0F1A3F9564F17BE659F933D56D33F5938A049300121F3D`):** the owner's hash check printed LULUS (2026-12-31 00:31 MYT) and the site loads 0.1.33 assets. The owner did not report a full pass. Two observations: the greeting card's WhatsApp button was missing from the admin preview (fixed), and topics whose role nobody holds are still shown and reach the Default Contact (by design, but unclear; label changed and a "Do not show this topic" option added). A new candidate must be tested.
+- **Not tested:** staging, production, Safari, Firefox, real phones, screen readers, WordPress 6.6 (the minimum), and a real extension panel (only a test panel).
+- **WordPress.org screenshots 2 to 4 in this branch show 0.1.33.** If 0.1.32 is uploaded to SVN first, use the images from its own commit.
+- **0.1.32 status (2026-12-31, replaces the PR #12 status below):**
+  - Merged to `main` as `f2ffc596d22c08c15a1172a20a900bc91971c8b6` with owner approval (2026-12-30 23:59 MYT); CI #970 passed.
+  - Tag and [Release v0.1.32](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.32): CONFIRMED, published by the owner. Asset SHA-256 `4EFC02D5D98F3CF961D650D4430B570E758D564D26B6268B9B879A9115188E60`, downloaded and compared: the packaged source equals `main`.
+  - plugincuaca.perlis.xyz (theme `jelajah-perlis`): CONFIRMED, owner-reported "semua lulus" on 2026-12-31 00:16 MYT for the version, button position, WhatsApp link and message, and privacy badge.
+  - Production: PENDING. perlis.xyz serves a maintenance page (HTTP 503) to visitors. Its contact list was empty on 2026-12-24, and 0.1.32 shows no button without an active contact.
+- **Test site (owner decision, 2026-12-31):** use plugincuaca.perlis.xyz, which runs the official theme, instead of staging.perlis.xyz (Urbango theme).
+- **Next**, each with the owner's approval: 0.1.32 on production and to SVN; then test 0.1.33 on plugincuaca, point its PR at `main`, merge, tag and Release. Offset settings move to 0.1.34.
+
+---
+
 # CURRENT PROJECT STATE — 2026-12-30 ~23:00 MYT (0.1.32 candidate: five UX fixes)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.

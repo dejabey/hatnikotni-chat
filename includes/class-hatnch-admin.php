@@ -39,7 +39,7 @@ final class HATNCH_Admin {
 			HATNCH_VERSION
 		);
 
-		wp_enqueue_script( 'hatnch-admin-tabs', HATNCH_PLUGIN_URL . 'assets/js/hatnikotni-chat-admin-tabs.js', array(), HATNCH_VERSION, true );
+		wp_enqueue_script( 'hatnch-admin', HATNCH_PLUGIN_URL . 'assets/js/hatnikotni-chat-admin.js', array(), HATNCH_VERSION, true );
 	}
 
 	public static function register_menu(): void {
@@ -53,7 +53,7 @@ final class HATNCH_Admin {
 			58
 		);
 
-		add_submenu_page( 'hatnch', __( 'General', 'hatnikotni-chat' ), __( 'General', 'hatnikotni-chat' ), 'manage_options', 'hatnch', array( __CLASS__, 'render_general' ) );
+		add_submenu_page( 'hatnch', __( 'Settings', 'hatnikotni-chat' ), __( 'Settings', 'hatnikotni-chat' ), 'manage_options', 'hatnch', array( __CLASS__, 'render_general' ) );
 		add_submenu_page( 'hatnch', __( 'Contacts', 'hatnikotni-chat' ), __( 'Contacts', 'hatnikotni-chat' ), 'manage_options', 'hatnch-contacts', array( __CLASS__, 'render_contacts' ) );
 	}
 
@@ -77,7 +77,7 @@ final class HATNCH_Admin {
 			$action  = __( 'Add Contact', 'hatnikotni-chat' );
 		} else {
 			$message = __( 'The WhatsApp button is hidden from visitors because no active Default Contact is chosen.', 'hatnikotni-chat' );
-			$url     = admin_url( 'admin.php?page=hatnch-contacts' );
+			$url     = admin_url( 'admin.php?page=hatnch&tab=routing' );
 			$action  = __( 'Choose a Default Contact', 'hatnikotni-chat' );
 		}
 
@@ -90,29 +90,163 @@ final class HATNCH_Admin {
 		);
 	}
 
-	/** Render persistent top-level workspace navigation. */
-	public static function render_workspace_nav( string $active ): void {
-		$items = array(
-			'general'   => array(
-				'label' => __( 'General', 'hatnikotni-chat' ),
-				'url'   => admin_url( 'admin.php?page=hatnch' ),
+	/**
+	 * Panels registered by extensions, limited to those that can be rendered.
+	 *
+	 * @return array<int,array{title:string,callback:callable}>
+	 */
+	private static function extension_panels(): array {
+		$panels = apply_filters( 'hatnch_admin_extension_panels', array() );
+		$valid  = array();
+		foreach ( is_array( $panels ) ? $panels : array() as $panel ) {
+			if ( is_array( $panel ) && ! empty( $panel['callback'] ) && is_callable( $panel['callback'] ) ) {
+				$valid[] = array(
+					'title'    => (string) ( $panel['title'] ?? __( 'Extension', 'hatnikotni-chat' ) ),
+					'callback' => $panel['callback'],
+				);
+			}
+		}
+		return $valid;
+	}
+
+	/**
+	 * Every destination in the workspace, in one flat list grouped by task.
+	 *
+	 * Settings sections share one page and one form, so the script switches
+	 * between them without a reload and without losing unsaved changes.
+	 *
+	 * @return array<string,array<string,array{label:string,icon:string,url:string}>>
+	 */
+	private static function navigation(): array {
+		$settings_url = admin_url( 'admin.php?page=hatnch' );
+		$groups       = array(
+			__( 'Settings', 'hatnikotni-chat' ) => array(
+				'setup'   => array(
+					'label' => __( 'Button', 'hatnikotni-chat' ),
+					'icon'  => 'dashicons-format-chat',
+					'url'   => $settings_url,
+				),
+				'message' => array(
+					'label' => __( 'Messages', 'hatnikotni-chat' ),
+					'icon'  => 'dashicons-edit',
+					'url'   => $settings_url . '&tab=message',
+				),
+				'routing' => array(
+					'label' => __( 'Routing', 'hatnikotni-chat' ),
+					'icon'  => 'dashicons-randomize',
+					'url'   => $settings_url . '&tab=routing',
+				),
 			),
-			'contacts'  => array(
-				'label' => __( 'Contacts', 'hatnikotni-chat' ),
-				'url'   => admin_url( 'admin.php?page=hatnch-contacts' ),
-			),
-			'analytics' => array(
-				'label' => __( 'Analytics', 'hatnikotni-chat' ),
-				'url'   => admin_url( 'admin.php?page=hatnch-analytics' ),
+			__( 'Manage', 'hatnikotni-chat' )   => array(
+				'contacts'  => array(
+					'label' => __( 'Contacts', 'hatnikotni-chat' ),
+					'icon'  => 'dashicons-groups',
+					'url'   => admin_url( 'admin.php?page=hatnch-contacts' ),
+				),
+				'analytics' => array(
+					'label' => __( 'Analytics', 'hatnikotni-chat' ),
+					'icon'  => 'dashicons-chart-bar',
+					'url'   => admin_url( 'admin.php?page=hatnch-analytics' ),
+				),
 			),
 		);
-		echo '<nav class="hatnch-workspace-nav" aria-label="' . esc_attr__( 'Hatnikotni Chat workspace', 'hatnikotni-chat' ) . '">';
-		foreach ( $items as $key => $item ) {
-			$class = 'hatnch-workspace-nav__link' . ( $active === $key ? ' is-active' : '' );
-			$aria  = $active === $key ? ' aria-current="page"' : '';
-			echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $item['url'] ) . '"' . esc_attr( $aria ) . '>' . esc_html( $item['label'] ) . '</a>';
+
+		if ( array() !== self::extension_panels() ) {
+			$groups[ __( 'Settings', 'hatnikotni-chat' ) ]['integrations'] = array(
+				'label' => __( 'Extensions', 'hatnikotni-chat' ),
+				'icon'  => 'dashicons-admin-plugins',
+				'url'   => $settings_url . '&tab=integrations',
+			);
 		}
-		echo '</nav>';
+
+		return $groups;
+	}
+
+	/**
+	 * Open the shared workspace: plugin bar, side navigation and content column.
+	 *
+	 * @param string $active Key of the current destination.
+	 */
+	public static function open_workspace( string $active ): void {
+		$is_enabled   = ! empty( HATNCH_Settings::get( 'enabled', true ) );
+		$is_reachable = HATNCH_WhatsApp::has_recipient();
+		$status       = __( 'Visible to visitors', 'hatnikotni-chat' );
+		if ( ! $is_enabled ) {
+			$status = __( 'Disabled', 'hatnikotni-chat' );
+		} elseif ( ! $is_reachable ) {
+			$status = __( 'Hidden: no contact', 'hatnikotni-chat' );
+		}
+		?>
+		<div class="wrap hatnch-admin">
+			<header class="hatnch-topbar">
+				<span class="hatnch-topbar__mark dashicons dashicons-format-chat" aria-hidden="true"></span>
+				<h1><?php echo esc_html__( 'Hatnikotni Chat', 'hatnikotni-chat' ); ?></h1>
+				<span class="hatnch-status-badge <?php echo $is_enabled && $is_reachable ? 'is-active' : 'is-inactive'; ?>"><span class="screen-reader-text"><?php echo esc_html__( 'WhatsApp button:', 'hatnikotni-chat' ); ?></span> <?php echo esc_html( $status ); ?></span>
+				<a class="hatnch-topbar__link" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php echo esc_html__( 'View site', 'hatnikotni-chat' ); ?> <span class="dashicons dashicons-external" aria-hidden="true"></span><span class="screen-reader-text"><?php echo esc_html__( '(opens in a new tab)', 'hatnikotni-chat' ); ?></span></a>
+			</header>
+			<div class="hatnch-shell">
+				<nav class="hatnch-nav" aria-label="<?php echo esc_attr__( 'Hatnikotni Chat workspace', 'hatnikotni-chat' ); ?>">
+					<?php foreach ( self::navigation() as $group => $items ) : ?>
+						<div class="hatnch-nav__group">
+							<p class="hatnch-nav__title"><?php echo esc_html( $group ); ?></p>
+							<ul>
+								<?php foreach ( $items as $key => $item ) : ?>
+									<li><a class="hatnch-nav__link<?php echo $active === $key ? ' is-active' : ''; ?>" href="<?php echo esc_url( $item['url'] ); ?>" data-hatnch-nav="<?php echo esc_attr( $key ); ?>"<?php echo $active === $key ? ' aria-current="page"' : ''; ?>><span class="dashicons <?php echo esc_attr( $item['icon'] ); ?>" aria-hidden="true"></span><?php echo esc_html( $item['label'] ); ?></a></li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+					<?php endforeach; ?>
+				</nav>
+				<div class="hatnch-main">
+					<hr class="wp-header-end">
+		<?php
+	}
+
+	/** Close the elements opened by open_workspace(). */
+	public static function close_workspace(): void {
+		echo '</div></div></div>';
+	}
+
+	/**
+	 * Labels of the contact roles that routing knows.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function role_labels(): array {
+		return array(
+			'general_enquiries' => __( 'General Enquiries', 'hatnikotni-chat' ),
+			'business_support'  => __( 'Business Support', 'hatnikotni-chat' ),
+			'partnerships'      => __( 'Sales & Partnerships', 'hatnikotni-chat' ),
+		);
+	}
+
+	/**
+	 * Print one on/off setting as a switch with its label and help text.
+	 *
+	 * @param string $name       Field name.
+	 * @param bool   $is_on      Current value.
+	 * @param string $label      Visible label.
+	 * @param string $help       Optional help text.
+	 * @param string $controls   Optional ID of the block shown only while the setting is on.
+	 */
+	private static function render_switch( string $name, bool $is_on, string $label, string $help = '', string $controls = '' ): void {
+		$id = 'hatnch-' . str_replace( '_', '-', $name );
+		?>
+		<div class="hatnch-setting hatnch-setting--switch">
+			<div class="hatnch-setting__text">
+				<label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
+				<?php if ( '' !== $help ) : ?>
+					<p class="description" id="<?php echo esc_attr( $id ); ?>-help"><?php echo esc_html( $help ); ?></p>
+				<?php endif; ?>
+			</div>
+			<input class="hatnch-switch" type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $is_on ); ?><?php echo '' !== $help ? ' aria-describedby="' . esc_attr( $id ) . '-help"' : ''; ?><?php echo '' !== $controls ? ' data-hatnch-controls="' . esc_attr( $controls ) . '"' : ''; ?>>
+		</div>
+		<?php
+	}
+
+	/** Print a page or section heading. */
+	public static function render_heading( string $title, string $intro ): void {
+		printf( '<div class="hatnch-heading"><h2>%1$s</h2><p>%2$s</p></div>', esc_html( $title ), esc_html( $intro ) );
 	}
 
 	public static function render_general(): void {
@@ -120,274 +254,256 @@ final class HATNCH_Admin {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'hatnikotni-chat' ) );
 		}
 
-		$contacts = HATNCH_Contacts::get_all();
-		$settings = HATNCH_Settings::all();
+		$contacts         = HATNCH_Contacts::get_all();
+		$settings         = HATNCH_Settings::all();
+		$extension_panels = self::extension_panels();
+		$sections         = array( 'setup', 'message', 'routing' );
+		if ( array() !== $extension_panels ) {
+			$sections[] = 'integrations';
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only section selector, allow-listed below.
+		$active = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'setup';
+		$active = in_array( $active, $sections, true ) ? $active : 'setup';
+
+		self::open_workspace( $active );
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag.
+		if ( isset( $_GET['updated'] ) ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'hatnikotni-chat' ) . '</p></div>';
+		}
 		?>
-		<div class="wrap hatnch-admin">
-			<header class="hatnch-page-header">
-				<div>
-					<p class="hatnch-eyebrow"><?php echo esc_html__( 'WhatsApp contact layer', 'hatnikotni-chat' ); ?></p>
-					<h1><?php echo esc_html__( 'Hatnikotni Chat', 'hatnikotni-chat' ); ?></h1>
-					<p class="hatnch-admin-intro"><?php echo esc_html__( 'Configure how visitors reach your WhatsApp contacts and how the button appears across the site.', 'hatnikotni-chat' ); ?></p>
-				</div>
-				<div class="hatnch-page-header__status">
-					<?php $is_reachable = HATNCH_WhatsApp::has_recipient(); ?>
-					<span class="hatnch-status-badge <?php echo ! empty( $settings['enabled'] ) && $is_reachable ? 'is-active' : 'is-inactive'; ?>">
-						<?php
-						if ( empty( $settings['enabled'] ) ) {
-							echo esc_html__( 'Disabled', 'hatnikotni-chat' );
-						} elseif ( $is_reachable ) {
-							echo esc_html__( 'Enabled', 'hatnikotni-chat' );
-						} else {
-							echo esc_html__( 'Hidden: no contact', 'hatnikotni-chat' );
-						}
-						?>
-					</span>
-				</div>
-			</header>
-			<?php self::render_workspace_nav( 'general' ); ?>
-
-			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag.
-			if ( isset( $_GET['updated'] ) ) {
-				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'hatnikotni-chat' ) . '</p></div>';
-			}
-			?>
-
-			<nav class="hatnch-settings-tabs" aria-label="<?php echo esc_attr__( 'Settings sections', 'hatnikotni-chat' ); ?>" role="tablist">
-				<button type="button" class="hatnch-settings-tab is-active" id="hatnch-tab-setup" role="tab" aria-selected="true" aria-controls="hatnch-pane-setup" data-hatnch-tab="setup"><?php echo esc_html__( 'Setup', 'hatnikotni-chat' ); ?></button>
-				<button type="button" class="hatnch-settings-tab" id="hatnch-tab-routing" role="tab" aria-selected="false" aria-controls="hatnch-pane-routing" data-hatnch-tab="routing" tabindex="-1"><?php echo esc_html__( 'Routing', 'hatnikotni-chat' ); ?></button>
-				<button type="button" class="hatnch-settings-tab" id="hatnch-tab-integrations" role="tab" aria-selected="false" aria-controls="hatnch-pane-integrations" data-hatnch-tab="integrations" tabindex="-1"><?php echo esc_html__( 'Extensions', 'hatnikotni-chat' ); ?></button>
-			</nav>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-settings-form">
-				<input type="hidden" name="action" value="hatnch_save_settings">
-				<input type="hidden" name="active_tab" value="setup" data-hatnch-active-tab>
-				<?php wp_nonce_field( 'hatnch_save_settings', 'hatnch_nonce' ); ?>
-
-				<div class="hatnch-tab-panel is-active" id="hatnch-pane-setup" role="tabpanel" aria-labelledby="hatnch-tab-setup" data-hatnch-pane="setup">
-				<section class="hatnch-panel">
-					<div class="hatnch-panel__header">
-						<div>
-							<h2><?php echo esc_html__( 'Core settings', 'hatnikotni-chat' ); ?></h2>
-							<p><?php echo esc_html__( 'Control whether the site-wide WhatsApp button is active and which contact receives visitors by default.', 'hatnikotni-chat' ); ?></p>
-						</div>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-settings-form" data-hatnch-settings data-hatnch-section="<?php echo esc_attr( $active ); ?>">
+			<input type="hidden" name="action" value="hatnch_save_settings">
+			<input type="hidden" name="active_tab" value="<?php echo esc_attr( $active ); ?>" data-hatnch-active-tab>
+			<?php wp_nonce_field( 'hatnch_save_settings', 'hatnch_nonce' ); ?>
+			<div class="hatnch-settings-form__columns">
+				<div class="hatnch-settings-form__fields">
+					<div id="hatnch-pane-setup" data-hatnch-pane="setup"<?php echo 'setup' === $active ? '' : ' hidden'; ?>>
+						<?php self::render_button_section( $settings ); ?>
 					</div>
-					<table class="form-table" role="presentation">
-						<tr>
-							<th scope="row"><?php echo esc_html__( 'Enable', 'hatnikotni-chat' ); ?></th>
-							<td><label class="hatnch-toggle-label"><input type="checkbox" name="enabled" value="1" <?php checked( ! empty( $settings['enabled'] ) ); ?>> <span><?php echo esc_html__( 'Enable Hatnikotni Chat frontend button', 'hatnikotni-chat' ); ?></span></label></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-default-contact"><?php echo esc_html__( 'Default Contact', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<select id="hatnch-default-contact" name="default_contact">
-									<option value="0"><?php echo esc_html__( '— Select —', 'hatnikotni-chat' ); ?></option>
-									<?php foreach ( $contacts as $contact ) : ?>
-										<option value="<?php echo esc_attr( $contact['id'] ); ?>" <?php selected( (int) ( $settings['default_contact'] ?? 0 ), (int) $contact['id'] ); ?>>
-											<?php echo esc_html( $contact['name'] . ( 1 !== (int) $contact['status'] ? ' — Inactive' : '' ) ); ?>
-										</option>
-									<?php endforeach; ?>
-								</select>
-								<p class="description"><?php echo esc_html__( 'Choose an active contact. The contact’s WhatsApp number is managed under Contacts.', 'hatnikotni-chat' ); ?></p>
-							</td>
-						</tr>
-					</table>
-				</section>
-
-				<section class="hatnch-panel">
-					<div class="hatnch-panel__header">
-						<div>
-							<h2><?php echo esc_html__( 'Button & message', 'hatnikotni-chat' ); ?></h2>
-							<p><?php echo esc_html__( 'Set the visitor-facing label, optional pre-filled message and placement of the floating button.', 'hatnikotni-chat' ); ?></p>
-						</div>
+					<div id="hatnch-pane-message" data-hatnch-pane="message"<?php echo 'message' === $active ? '' : ' hidden'; ?>>
+						<?php self::render_message_section( $settings ); ?>
 					</div>
-					<table class="form-table" role="presentation">
-						<tr>
-							<th scope="row"><label for="hatnch-default-message"><?php echo esc_html__( 'Default Message', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<textarea id="hatnch-default-message" name="default_message" rows="4" class="large-text" maxlength="1000" placeholder="<?php echo esc_attr__( 'Example: Hello, I would like to ask about your services.', 'hatnikotni-chat' ); ?>"><?php echo esc_textarea( $settings['default_message'] ?? '' ); ?></textarea>
-								<p class="description"><?php echo esc_html__( 'Optional pre-filled message. Keep it short and relevant to a first contact.', 'hatnikotni-chat' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-button-label"><?php echo esc_html__( 'Button Label', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<input id="hatnch-button-label" name="button_label" type="text" class="regular-text" maxlength="80" placeholder="<?php echo esc_attr__( 'Contact Us', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['button_label'] ?? 'Contact Us' ); ?>">
-								<p class="description"><?php echo esc_html__( 'Text visitors see on the WhatsApp button.', 'hatnikotni-chat' ); ?></p>
-								<p><label class="hatnch-toggle-label"><input type="checkbox" name="button_show_label" value="1" <?php checked( ! array_key_exists( 'button_show_label', $settings ) || ! empty( $settings['button_show_label'] ) ); ?>> <span><?php echo esc_html__( 'Show the label beside the button (hidden on small phones)', 'hatnikotni-chat' ); ?></span></label></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-button-position"><?php echo esc_html__( 'Button Position', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<select id="hatnch-button-position" name="button_position">
-									<option value="right" <?php selected( $settings['button_position'] ?? 'right', 'right' ); ?>><?php echo esc_html__( 'Bottom right', 'hatnikotni-chat' ); ?></option>
-									<option value="left" <?php selected( $settings['button_position'] ?? 'right', 'left' ); ?>><?php echo esc_html__( 'Bottom left', 'hatnikotni-chat' ); ?></option>
-								</select>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php echo esc_html__( 'Visibility', 'hatnikotni-chat' ); ?></th>
-							<td>
-								<div class="hatnch-option-list">
-									<label class="hatnch-toggle-label"><input type="checkbox" name="show_desktop" value="1" <?php checked( ! empty( $settings['show_desktop'] ) ); ?>> <span><?php echo esc_html__( 'Desktop', 'hatnikotni-chat' ); ?></span></label>
-									<label class="hatnch-toggle-label"><input type="checkbox" name="show_mobile" value="1" <?php checked( ! empty( $settings['show_mobile'] ) ); ?>> <span><?php echo esc_html__( 'Mobile', 'hatnikotni-chat' ); ?></span></label>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php echo esc_html__( 'Greeting card', 'hatnikotni-chat' ); ?></th>
-							<td>
-								<label class="hatnch-toggle-label"><input type="checkbox" name="greeting_enabled" value="1" <?php checked( ! empty( $settings['greeting_enabled'] ) ); ?>> <span><?php echo esc_html__( 'Show a greeting card above the button', 'hatnikotni-chat' ); ?></span></label>
-								<p class="description"><?php echo esc_html__( 'Off by default. The card appears once per browser session after the delay, and visitors can close it.', 'hatnikotni-chat' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-greeting-title"><?php echo esc_html__( 'Greeting title', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<input id="hatnch-greeting-title" name="greeting_title" type="text" class="regular-text" maxlength="60" placeholder="<?php echo esc_attr__( 'Got a question?', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['greeting_title'] ?? '' ); ?>">
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-greeting-text"><?php echo esc_html__( 'Greeting text', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<input id="hatnch-greeting-text" name="greeting_text" type="text" class="large-text" maxlength="160" placeholder="<?php echo esc_attr__( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['greeting_text'] ?? '' ); ?>">
-								<p class="description"><?php echo esc_html__( 'Leave empty to use the translated default. Only state reply times you can keep.', 'hatnikotni-chat' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="hatnch-greeting-delay"><?php echo esc_html__( 'Greeting delay (seconds)', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<input id="hatnch-greeting-delay" name="greeting_delay" type="number" class="small-text" min="0" max="60" step="1" value="<?php echo esc_attr( (string) ( $settings['greeting_delay'] ?? 5 ) ); ?>">
-							</td>
-						</tr>
-					</table>
-				</section>
-
-				</div><!-- /.hatnch-tab-panel setup -->
-				<div class="hatnch-tab-panel" id="hatnch-pane-routing" role="tabpanel" aria-labelledby="hatnch-tab-routing" data-hatnch-pane="routing" hidden>
-				<section class="hatnch-panel">
-					<div class="hatnch-panel__header">
-						<div>
-							<h2><?php echo esc_html__( 'Routing', 'hatnikotni-chat' ); ?></h2>
-							<p><?php echo esc_html__( 'Choose how active contacts are selected. Optional modules can extend purpose and role behavior for this website.', 'hatnikotni-chat' ); ?></p>
-						</div>
+					<div id="hatnch-pane-routing" data-hatnch-pane="routing"<?php echo 'routing' === $active ? '' : ' hidden'; ?>>
+						<?php self::render_routing_section( $settings, $contacts ); ?>
 					</div>
-					<table class="form-table" role="presentation">
-						<tr>
-							<th scope="row"><label for="hatnch-routing-method"><?php echo esc_html__( 'Routing Method', 'hatnikotni-chat' ); ?></label></th>
-							<td>
-								<select id="hatnch-routing-method" name="routing_method">
-									<option value="direct" <?php selected( $settings['routing_method'] ?? 'direct', 'direct' ); ?>><?php echo esc_html__( 'Direct', 'hatnikotni-chat' ); ?></option>
-									<option value="random" <?php selected( $settings['routing_method'] ?? 'direct', 'random' ); ?>><?php echo esc_html__( 'Random', 'hatnikotni-chat' ); ?></option>
-									<option value="round_robin" <?php selected( $settings['routing_method'] ?? 'direct', 'round_robin' ); ?>><?php echo esc_html__( 'Round robin', 'hatnikotni-chat' ); ?></option>
-								</select>
-							</td>
-						</tr>
-						<?php $hatnch_failures = HATNCH_Routing::failure_summary(); ?>
-						<tr>
-							<th scope="row"><?php echo esc_html__( 'Routing failures', 'hatnikotni-chat' ); ?></th>
-							<td>
-								<?php if ( 0 === $hatnch_failures['total'] ) : ?>
-									<p class="description"><?php echo esc_html__( 'None recorded.', 'hatnikotni-chat' ); ?></p>
-								<?php else : ?>
-									<p>
-										<?php
-										echo esc_html(
-											sprintf(
-												/* translators: 1: number of failures, 2: date and time of the first failure, 3: date and time of the latest failure. */
-												__( '%1$d recorded since %2$s. Latest: %3$s.', 'hatnikotni-chat' ),
-												$hatnch_failures['total'],
-												wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $hatnch_failures['first_at'] ),
-												wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $hatnch_failures['last_at'] )
-											)
-										);
-										?>
-									</p>
-									<ul class="hatnch-failure-list">
-										<?php foreach ( $hatnch_failures['reasons'] as $hatnch_reason => $hatnch_count ) : ?>
-											<li><?php echo esc_html( self::failure_reason_label( $hatnch_reason ) . ': ' . number_format_i18n( $hatnch_count ) ); ?></li>
-										<?php endforeach; ?>
-									</ul>
-								<?php endif; ?>
-								<p class="description"><?php echo esc_html__( 'Counts only, with no visitor data. When Round Robin cannot update its rotation, visitors still reach a contact: the default contact if it is active, otherwise the first active contact.', 'hatnikotni-chat' ); ?></p>
-							</td>
-						</tr>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Purpose-based routing', 'hatnikotni-chat' ); ?></th>
-						<td><label><input type="checkbox" name="purpose_routing_enabled" value="1" <?php checked( ! empty( $settings['purpose_routing_enabled'] ) ); ?>> <?php echo esc_html__( 'Enable the purpose chooser for the floating button', 'hatnikotni-chat' ); ?></label><p class="description"><?php echo esc_html__( 'When disabled, the existing global routing and button behavior remain in effect.', 'hatnikotni-chat' ); ?></p></td>
-					</tr>
-					<?php
-					$purpose_map  = self::purpose_role_map( $settings );
-					$role_choices = array(
-						'general_enquiries' => __( 'General Enquiries', 'hatnikotni-chat' ),
-						'business_support'  => __( 'Business Support', 'hatnikotni-chat' ),
-						'partnerships'      => __( 'Sales & Partnerships', 'hatnikotni-chat' ),
-					);
-					foreach ( $role_choices as $role_key => $role_name ) {
-						$role_choices[ $role_key ] = self::role_with_contacts( $role_name, $role_key, $contacts );
-					}
-					?>
-					<?php
-					$purpose_names = array(
-						'general_enquiries'     => __( 'General Enquiries', 'hatnikotni-chat' ),
-						'listing_assistance'    => __( 'Customer Support', 'hatnikotni-chat' ),
-						'business_partnerships' => __( 'Sales & Partnerships', 'hatnikotni-chat' ),
-						'technical_question'    => __( 'Technical Support', 'hatnikotni-chat' ),
-					);
-					?>
-					<tr>
-						<th scope="row"><?php echo esc_html__( 'Who receives each topic', 'hatnikotni-chat' ); ?></th>
-						<td><p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact.', 'hatnikotni-chat' ); ?></p></td>
-					</tr>
-					<?php foreach ( $purpose_names as $purpose_key => $purpose_name ) : ?>
-						<tr>
-							<th scope="row">
-								<label for="hatnch-purpose-<?php echo esc_attr( $purpose_key ); ?>"><?php echo esc_html( $purpose_name ); ?></label>
-							</th>
-							<td>
-								<select id="hatnch-purpose-<?php echo esc_attr( $purpose_key ); ?>" name="purpose_roles[<?php echo esc_attr( $purpose_key ); ?>]">
-									<?php foreach ( $role_choices as $role_key => $role_name ) : ?>
-										<option value="<?php echo esc_attr( $role_key ); ?>" <?php selected( $purpose_map[ $purpose_key ] ?? '', $role_key ); ?>>
-											<?php echo esc_html( $role_name ); ?>
-										</option>
-									<?php endforeach; ?>
-								</select>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-					<tr><th scope="row"><label for="hatnch-support-email"><?php echo esc_html__( 'Support Email', 'hatnikotni-chat' ); ?></label></th><td><input class="regular-text" id="hatnch-support-email" name="support_email" type="email" maxlength="254" value="<?php echo esc_attr( $settings['support_email'] ?? '' ); ?>"><p class="description"><?php echo esc_html__( 'Optional alternative support email for complex matters or payment investigations.', 'hatnikotni-chat' ); ?></p></td></tr>
-					<tr><th scope="row"><label for="hatnch-support-url"><?php echo esc_html__( 'Support Page URL', 'hatnikotni-chat' ); ?></label></th><td><input class="regular-text code" id="hatnch-support-url" name="support_url" type="url" maxlength="2048" value="<?php echo esc_attr( $settings['support_url'] ?? '' ); ?>" placeholder="https://example.com/contact/"><p class="description"><?php echo esc_html__( 'Optional link to a contact form or dedicated support page. This is offered for complex matters or payment investigations.', 'hatnikotni-chat' ); ?></p></td></tr>
-					</table>
-				</section>
-
-				</div><!-- /.hatnch-tab-panel routing -->
-				<div class="hatnch-tab-panel" id="hatnch-pane-integrations" role="tabpanel" aria-labelledby="hatnch-tab-integrations" data-hatnch-pane="integrations" hidden>
-					<section class="hatnch-panel">
-						<div class="hatnch-panel__header"><div><h2><?php echo esc_html__( 'Extension modules', 'hatnikotni-chat' ); ?></h2><p><?php echo esc_html__( 'Optional modules can add site-specific features without changing the core plugin.', 'hatnikotni-chat' ); ?></p></div></div>
-						<?php $extension_panels = apply_filters( 'hatnch_admin_extension_panels', array() ); ?>
-						<?php if ( is_array( $extension_panels ) && ! empty( $extension_panels ) ) : ?>
+					<?php if ( array() !== $extension_panels ) : ?>
+						<div id="hatnch-pane-integrations" data-hatnch-pane="integrations"<?php echo 'integrations' === $active ? '' : ' hidden'; ?>>
+							<?php self::render_heading( __( 'Extensions', 'hatnikotni-chat' ), __( 'Optional modules can add site-specific features without changing the core plugin.', 'hatnikotni-chat' ) ); ?>
 							<?php foreach ( $extension_panels as $extension_panel ) : ?>
-								<?php
-								if ( ! is_array( $extension_panel ) || empty( $extension_panel['callback'] ) || ! is_callable( $extension_panel['callback'] ) ) {
-									continue;
-								}
-								?>
-								<section class="hatnch-extension-panel">
-									<h3><?php echo esc_html( $extension_panel['title'] ?? __( 'Extension', 'hatnikotni-chat' ) ); ?></h3>
+								<section class="hatnch-panel hatnch-extension-panel">
+									<h3><?php echo esc_html( $extension_panel['title'] ); ?></h3>
 									<?php call_user_func( $extension_panel['callback'] ); ?>
 								</section>
 							<?php endforeach; ?>
-						<?php else : ?>
-							<p class="description"><?php echo esc_html__( 'No extension modules are currently providing settings.', 'hatnikotni-chat' ); ?></p>
-						<?php endif; ?>
-					</section>
-				</div><!-- /.hatnch-tab-panel integrations -->
-				<div class="hatnch-form-actions">
-					<?php submit_button( __( 'Save Settings', 'hatnikotni-chat' ), 'primary', '', false ); ?>
+						</div>
+					<?php endif; ?>
 				</div>
-			</form>
-		</div>
+				<?php self::render_preview( $settings ); ?>
+			</div>
+			<div class="hatnch-savebar">
+				<?php submit_button( __( 'Save Settings', 'hatnikotni-chat' ), 'primary', '', false ); ?>
+				<span class="hatnch-savebar__status" role="status" data-hatnch-unsaved="<?php echo esc_attr__( 'You have unsaved changes.', 'hatnikotni-chat' ); ?>"></span>
+			</div>
+		</form>
+		<?php
+		self::close_workspace();
+	}
+
+	/** Settings for the floating button itself. */
+	private static function render_button_section( array $settings ): void {
+		$position = 'left' === ( $settings['button_position'] ?? 'right' ) ? 'left' : 'right';
+		self::render_heading( __( 'Button', 'hatnikotni-chat' ), __( 'Choose where the WhatsApp button appears and what it says.', 'hatnikotni-chat' ) );
+		?>
+		<section class="hatnch-panel">
+			<?php
+			self::render_switch( 'enabled', ! empty( $settings['enabled'] ), __( 'Show the WhatsApp button', 'hatnikotni-chat' ), __( 'Turns the floating button on or off across the whole site.', 'hatnikotni-chat' ) );
+			self::render_switch( 'show_desktop', ! empty( $settings['show_desktop'] ), __( 'Show on desktop', 'hatnikotni-chat' ) );
+			self::render_switch( 'show_mobile', ! empty( $settings['show_mobile'] ), __( 'Show on phones', 'hatnikotni-chat' ) );
+			?>
+		</section>
+		<section class="hatnch-panel">
+			<h3><?php echo esc_html__( 'Appearance', 'hatnikotni-chat' ); ?></h3>
+			<div class="hatnch-setting">
+				<label for="hatnch-button-label"><?php echo esc_html__( 'Button Label', 'hatnikotni-chat' ); ?></label>
+				<input id="hatnch-button-label" name="button_label" type="text" maxlength="80" placeholder="<?php echo esc_attr__( 'Contact Us', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['button_label'] ?? 'Contact Us' ); ?>">
+			</div>
+			<?php self::render_switch( 'button_show_label', ! array_key_exists( 'button_show_label', $settings ) || ! empty( $settings['button_show_label'] ), __( 'Show the label beside the button', 'hatnikotni-chat' ), __( 'Small phones always show the icon only.', 'hatnikotni-chat' ) ); ?>
+			<div class="hatnch-setting">
+				<p class="hatnch-setting__label" id="hatnch-button-position-label"><?php echo esc_html__( 'Button Position', 'hatnikotni-chat' ); ?></p>
+				<div class="hatnch-segmented" role="radiogroup" aria-labelledby="hatnch-button-position-label">
+					<label><input type="radio" name="button_position" value="left" <?php checked( $position, 'left' ); ?>><span><?php echo esc_html__( 'Bottom left', 'hatnikotni-chat' ); ?></span></label>
+					<label><input type="radio" name="button_position" value="right" <?php checked( $position, 'right' ); ?>><span><?php echo esc_html__( 'Bottom right', 'hatnikotni-chat' ); ?></span></label>
+				</div>
+			</div>
+		</section>
+		<?php
+	}
+
+	/** Settings for the pre-filled message and the greeting card. */
+	private static function render_message_section( array $settings ): void {
+		self::render_heading( __( 'Messages', 'hatnikotni-chat' ), __( 'Prepare the first message, and optionally greet visitors before they click.', 'hatnikotni-chat' ) );
+		?>
+		<section class="hatnch-panel">
+			<div class="hatnch-setting">
+				<label for="hatnch-default-message"><?php echo esc_html__( 'Default Message', 'hatnikotni-chat' ); ?></label>
+				<textarea id="hatnch-default-message" name="default_message" rows="4" maxlength="1000" aria-describedby="hatnch-default-message-help" placeholder="<?php echo esc_attr__( 'Example: Hello, I would like to ask about your services.', 'hatnikotni-chat' ); ?>"><?php echo esc_textarea( $settings['default_message'] ?? '' ); ?></textarea>
+				<p class="description" id="hatnch-default-message-help"><?php echo esc_html__( 'Appears in the visitor’s WhatsApp, ready to send. They can edit it first.', 'hatnikotni-chat' ); ?></p>
+			</div>
+		</section>
+		<section class="hatnch-panel">
+			<?php self::render_switch( 'greeting_enabled', ! empty( $settings['greeting_enabled'] ), __( 'Greeting card', 'hatnikotni-chat' ), __( 'A small card above the button. It appears once per browser session, and visitors can close it.', 'hatnikotni-chat' ), 'hatnch-greeting-fields' ); ?>
+			<div id="hatnch-greeting-fields" class="hatnch-dependent">
+				<div class="hatnch-setting">
+					<label for="hatnch-greeting-title"><?php echo esc_html__( 'Greeting title', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-greeting-title" name="greeting_title" type="text" maxlength="60" placeholder="<?php echo esc_attr__( 'Got a question?', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['greeting_title'] ?? '' ); ?>">
+				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-greeting-text"><?php echo esc_html__( 'Greeting text', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-greeting-text" name="greeting_text" type="text" maxlength="160" aria-describedby="hatnch-greeting-text-help" placeholder="<?php echo esc_attr__( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $settings['greeting_text'] ?? '' ); ?>">
+					<p class="description" id="hatnch-greeting-text-help"><?php echo esc_html__( 'Leave empty to use the translated default. Only state reply times you can keep.', 'hatnikotni-chat' ); ?></p>
+				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-greeting-delay"><?php echo esc_html__( 'Greeting delay (seconds)', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-greeting-delay" name="greeting_delay" type="number" min="0" max="60" step="1" value="<?php echo esc_attr( (string) ( $settings['greeting_delay'] ?? 5 ) ); ?>">
+				</div>
+			</div>
+		</section>
+		<?php
+	}
+
+	/** Settings that decide which contact receives a visitor. */
+	private static function render_routing_section( array $settings, array $contacts ): void {
+		$method     = (string) ( $settings['routing_method'] ?? 'direct' );
+		$default_id = (int) ( $settings['default_contact'] ?? 0 );
+		$methods    = array(
+			'direct'      => array( __( 'Direct', 'hatnikotni-chat' ), __( 'Every visitor goes to the Default Contact.', 'hatnikotni-chat' ) ),
+			'round_robin' => array( __( 'Round robin', 'hatnikotni-chat' ), __( 'Active contacts take turns, in list order.', 'hatnikotni-chat' ) ),
+			'random'      => array( __( 'Random', 'hatnikotni-chat' ), __( 'Each click goes to a randomly chosen active contact.', 'hatnikotni-chat' ) ),
+		);
+		$topics     = array(
+			'general_enquiries'     => __( 'General Enquiries', 'hatnikotni-chat' ),
+			'listing_assistance'    => __( 'Customer Support', 'hatnikotni-chat' ),
+			'business_partnerships' => __( 'Sales & Partnerships', 'hatnikotni-chat' ),
+			'technical_question'    => __( 'Technical Support', 'hatnikotni-chat' ),
+		);
+		$topic_map  = self::purpose_role_map( $settings );
+		$roles      = array();
+		foreach ( self::role_labels() as $role => $role_name ) {
+			$roles[ $role ] = self::role_with_contacts( $role_name, $role, $contacts );
+		}
+		self::render_heading( __( 'Routing', 'hatnikotni-chat' ), __( 'Decide who receives each visitor.', 'hatnikotni-chat' ) );
+		?>
+		<section class="hatnch-panel">
+			<div class="hatnch-setting">
+				<p class="hatnch-setting__label" id="hatnch-routing-method-label"><?php echo esc_html__( 'Routing Method', 'hatnikotni-chat' ); ?></p>
+				<div class="hatnch-choices" role="radiogroup" aria-labelledby="hatnch-routing-method-label">
+					<?php foreach ( $methods as $value => $text ) : ?>
+						<label class="hatnch-choice"><input type="radio" name="routing_method" value="<?php echo esc_attr( $value ); ?>" <?php checked( $method, $value ); ?>><span><strong><?php echo esc_html( $text[0] ); ?></strong><small><?php echo esc_html( $text[1] ); ?></small></span></label>
+					<?php endforeach; ?>
+				</div>
+			</div>
+			<div class="hatnch-setting">
+				<label for="hatnch-default-contact"><?php echo esc_html__( 'Default Contact', 'hatnikotni-chat' ); ?></label>
+				<select id="hatnch-default-contact" name="default_contact" aria-describedby="hatnch-default-contact-help">
+					<option value="0"><?php echo esc_html__( '— Select —', 'hatnikotni-chat' ); ?></option>
+					<?php foreach ( $contacts as $contact ) : ?>
+						<?php if ( 1 === (int) $contact['status'] ) : ?>
+							<option value="<?php echo esc_attr( $contact['id'] ); ?>" <?php selected( $default_id, (int) $contact['id'] ); ?>><?php echo esc_html( $contact['name'] ); ?></option>
+						<?php endif; ?>
+					<?php endforeach; ?>
+				</select>
+				<p class="description" id="hatnch-default-contact-help"><?php echo esc_html__( 'Receives every visitor with Direct routing, and steps in if Round robin cannot rotate.', 'hatnikotni-chat' ); ?></p>
+			</div>
+		</section>
+		<section class="hatnch-panel">
+			<?php self::render_switch( 'purpose_routing_enabled', ! empty( $settings['purpose_routing_enabled'] ), __( 'Let visitors choose a topic', 'hatnikotni-chat' ), __( 'The button opens a short list of topics, and each topic goes to the contacts with the matching role.', 'hatnikotni-chat' ), 'hatnch-topic-fields' ); ?>
+			<div id="hatnch-topic-fields" class="hatnch-dependent">
+				<h3><?php echo esc_html__( 'Who receives each topic', 'hatnikotni-chat' ); ?></h3>
+				<p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact. If every topic is hidden, the button opens WhatsApp directly.', 'hatnikotni-chat' ); ?></p>
+				<?php foreach ( $topics as $topic => $topic_name ) : ?>
+					<div class="hatnch-setting hatnch-setting--inline">
+						<label for="hatnch-purpose-<?php echo esc_attr( $topic ); ?>"><?php echo esc_html( $topic_name ); ?></label>
+						<select id="hatnch-purpose-<?php echo esc_attr( $topic ); ?>" name="purpose_roles[<?php echo esc_attr( $topic ); ?>]">
+							<?php foreach ( $roles as $role => $role_name ) : ?>
+								<option value="<?php echo esc_attr( $role ); ?>" <?php selected( $topic_map[ $topic ] ?? '', $role ); ?>><?php echo esc_html( $role_name ); ?></option>
+							<?php endforeach; ?>
+							<option value="<?php echo esc_attr( HATNCH_Routing::PURPOSE_HIDDEN ); ?>" <?php selected( $topic_map[ $topic ] ?? '', HATNCH_Routing::PURPOSE_HIDDEN ); ?>><?php echo esc_html__( 'Do not show this topic', 'hatnikotni-chat' ); ?></option>
+						</select>
+					</div>
+				<?php endforeach; ?>
+				<div class="hatnch-setting">
+					<label for="hatnch-support-email"><?php echo esc_html__( 'Support Email', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-support-email" name="support_email" type="email" maxlength="254" aria-describedby="hatnch-support-help" value="<?php echo esc_attr( $settings['support_email'] ?? '' ); ?>">
+				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-support-url"><?php echo esc_html__( 'Support Page URL', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-support-url" name="support_url" type="url" maxlength="2048" aria-describedby="hatnch-support-help" value="<?php echo esc_attr( $settings['support_url'] ?? '' ); ?>" placeholder="https://example.com/contact/">
+					<p class="description" id="hatnch-support-help"><?php echo esc_html__( 'Optional. Shown below the topics for complex matters. If both are filled in, only the page is shown.', 'hatnikotni-chat' ); ?></p>
+				</div>
+			</div>
+		</section>
+		<?php
+		self::render_routing_failures();
+	}
+
+	/** Show the failure counter, open only when there is something to read. */
+	private static function render_routing_failures(): void {
+		$failures = HATNCH_Routing::failure_summary();
+		$format   = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+		?>
+		<details class="hatnch-panel hatnch-disclosure"<?php echo 0 === $failures['total'] ? '' : ' open'; ?>>
+			<summary><?php echo esc_html__( 'Routing failures', 'hatnikotni-chat' ); ?> <span class="hatnch-count-badge"><?php echo esc_html( number_format_i18n( $failures['total'] ) ); ?></span></summary>
+			<?php if ( 0 === $failures['total'] ) : ?>
+				<p><?php echo esc_html__( 'None recorded.', 'hatnikotni-chat' ); ?></p>
+			<?php else : ?>
+				<p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: number of failures, 2: date and time of the first failure, 3: date and time of the latest failure. */
+							__( '%1$d recorded since %2$s. Latest: %3$s.', 'hatnikotni-chat' ),
+							$failures['total'],
+							wp_date( $format, $failures['first_at'] ),
+							wp_date( $format, $failures['last_at'] )
+						)
+					);
+					?>
+				</p>
+				<ul class="hatnch-failure-list">
+					<?php foreach ( $failures['reasons'] as $reason => $count ) : ?>
+						<li><?php echo esc_html( self::failure_reason_label( $reason ) . ': ' . number_format_i18n( $count ) ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<p class="description"><?php echo esc_html__( 'Counts only, with no visitor data. When Round Robin cannot update its rotation, visitors still reach a contact: the default contact if it is active, otherwise the first active contact.', 'hatnikotni-chat' ); ?></p>
+		</details>
+		<?php
+	}
+
+	/** Picture of what visitors see; the script keeps it in step with the form. */
+	private static function render_preview( array $settings ): void {
+		$title = trim( (string) ( $settings['greeting_title'] ?? '' ) );
+		$text  = trim( (string) ( $settings['greeting_text'] ?? '' ) );
+		?>
+		<aside class="hatnch-preview" data-hatnch-preview aria-hidden="true">
+			<p class="hatnch-preview__title"><?php echo esc_html__( 'Preview', 'hatnikotni-chat' ); ?></p>
+			<div class="hatnch-preview__site<?php echo empty( $settings['enabled'] ) ? ' is-off' : ''; ?><?php echo 'left' === ( $settings['button_position'] ?? 'right' ) ? ' is-left' : ''; ?>">
+				<div class="hatnch-preview__lines"><i></i><i></i><i></i><i></i></div>
+				<p class="hatnch-preview__off"><?php echo esc_html__( 'Button is off', 'hatnikotni-chat' ); ?></p>
+				<div class="hatnch-preview__card"<?php echo empty( $settings['greeting_enabled'] ) ? ' hidden' : ''; ?>>
+					<strong data-hatnch-text="greeting_title" data-hatnch-fallback="<?php echo esc_attr__( 'Got a question?', 'hatnikotni-chat' ); ?>"><?php echo esc_html( '' !== $title ? $title : __( 'Got a question?', 'hatnikotni-chat' ) ); ?></strong>
+					<span data-hatnch-text="greeting_text" data-hatnch-fallback="<?php echo esc_attr__( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ); ?>"><?php echo esc_html( '' !== $text ? $text : __( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ) ); ?></span>
+					<span class="hatnch-preview__cta"><?php echo esc_html__( 'Start a WhatsApp chat', 'hatnikotni-chat' ); ?></span>
+				</div>
+				<div class="hatnch-preview__button">
+					<span class="hatnch-preview__label" data-hatnch-text="button_label" data-hatnch-fallback="<?php echo esc_attr__( 'Contact Us', 'hatnikotni-chat' ); ?>"<?php echo array_key_exists( 'button_show_label', $settings ) && empty( $settings['button_show_label'] ) ? ' hidden' : ''; ?>><?php echo esc_html( '' !== (string) ( $settings['button_label'] ?? '' ) ? $settings['button_label'] : __( 'Contact Us', 'hatnikotni-chat' ) ); ?></span>
+					<span class="hatnch-preview__bubble"><svg viewBox="0 0 24 24" focusable="false"><path fill-rule="evenodd" d="M5.5 3h13A3.5 3.5 0 0 1 22 6.5v8a3.5 3.5 0 0 1-3.5 3.5H11l-4.27 3.56A.75.75 0 0 1 5.5 21v-3A3.5 3.5 0 0 1 2 14.5v-8A3.5 3.5 0 0 1 5.5 3ZM7 7.5a1 1 0 0 0 0 2h10a1 1 0 0 0 0-2H7Zm0 4a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2H7Z"/></svg></span>
+				</div>
+			</div>
+			<p class="hatnch-preview__title"><?php echo esc_html__( 'In WhatsApp', 'hatnikotni-chat' ); ?></p>
+			<div class="hatnch-preview__chat"><span data-hatnch-text="default_message" data-hatnch-fallback="<?php echo esc_attr__( 'No message. The chat opens empty.', 'hatnikotni-chat' ); ?>"><?php echo esc_html( '' !== (string) ( $settings['default_message'] ?? '' ) ? $settings['default_message'] : __( 'No message. The chat opens empty.', 'hatnikotni-chat' ) ); ?></span></div>
+		</aside>
 		<?php
 	}
 
@@ -427,7 +543,7 @@ final class HATNCH_Admin {
 			'support_url'             => isset( $_POST['support_url'] ) ? esc_url_raw( wp_unslash( $_POST['support_url'] ), array( 'http', 'https' ) ) : '',
 		);
 
-		$allowed_roles = array( 'general_enquiries', 'business_support', 'partnerships' );
+		$allowed_roles = array( 'general_enquiries', 'business_support', 'partnerships', HATNCH_Routing::PURPOSE_HIDDEN );
 		$posted_routes = isset( $_POST['purpose_roles'] ) && is_array( $_POST['purpose_roles'] )
 			? map_deep( wp_unslash( $_POST['purpose_roles'] ), 'sanitize_key' )
 			: array();
@@ -441,7 +557,7 @@ final class HATNCH_Admin {
 		update_option( 'hatnch_settings', $settings, false );
 
 		$active_tab = isset( $_POST['active_tab'] ) ? sanitize_key( wp_unslash( $_POST['active_tab'] ) ) : 'setup';
-		if ( ! in_array( $active_tab, array( 'setup', 'routing', 'integrations' ), true ) ) {
+		if ( ! in_array( $active_tab, array( 'setup', 'message', 'routing', 'integrations' ), true ) ) {
 			$active_tab = 'setup';
 		}
 		wp_safe_redirect(
@@ -478,6 +594,10 @@ final class HATNCH_Admin {
 		$map    = array();
 		foreach ( HATNCH_Routing::PURPOSE_ROLES as $purpose => $built_in ) {
 			$map[ $purpose ] = $built_in;
+			if ( HATNCH_Routing::PURPOSE_HIDDEN === ( $saved[ $purpose ] ?? '' ) ) {
+				$map[ $purpose ] = HATNCH_Routing::PURPOSE_HIDDEN;
+				continue;
+			}
 			foreach ( array( $saved[ $purpose ] ?? '', $routes[ $purpose ] ?? '' ) as $role ) {
 				if ( in_array( $role, HATNCH_Routing::PURPOSE_ROLES, true ) ) {
 					$map[ $purpose ] = $role;
@@ -508,7 +628,7 @@ final class HATNCH_Admin {
 			/* translators: 1: contact role, 2: names of the active contacts with that role. */
 			__( '%1$s (%2$s)', 'hatnikotni-chat' ),
 			$role_name,
-			$names ? implode( ', ', $names ) : __( 'no contact has this role', 'hatnikotni-chat' )
+			$names ? implode( ', ', $names ) : __( 'no contact yet, follows the routing method', 'hatnikotni-chat' )
 		);
 	}
 
@@ -567,19 +687,7 @@ final class HATNCH_Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only form selector; mutations require a separate nonce-protected POST.
 		$is_new = isset( $_GET['action'] ) && 'new' === sanitize_key( wp_unslash( $_GET['action'] ) );
 		?>
-		<div class="wrap hatnch-admin">
-			<header class="hatnch-page-header">
-				<div>
-					<p class="hatnch-eyebrow"><?php echo esc_html__( 'Contact management', 'hatnikotni-chat' ); ?></p>
-					<h1><?php echo esc_html__( 'Contacts', 'hatnikotni-chat' ); ?></h1>
-					<p class="hatnch-admin-intro"><?php echo esc_html__( 'Manage the people or teams who receive WhatsApp enquiries. Phone numbers need a country code.', 'hatnikotni-chat' ); ?></p>
-				</div>
-				<?php if ( ! $editing && ! $is_new ) : ?>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts&action=new' ) ); ?>" class="hatnch-button hatnch-button--secondary"><?php echo esc_html__( 'Add Contact', 'hatnikotni-chat' ); ?></a>
-				<?php endif; ?>
-			</header>
-			<?php self::render_workspace_nav( 'contacts' ); ?>
-
+		<?php self::open_workspace( 'contacts' ); ?>
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status notice flag. ?>
 			<?php if ( isset( $_GET['updated'] ) ) : ?>
 				<div class="notice notice-success is-dismissible">
@@ -606,10 +714,6 @@ final class HATNCH_Admin {
 				<div class="notice notice-error"><p><?php echo esc_html( $form_errors[ $contact_error ]['message'] ); ?></p></div>
 			<?php endif; ?>
 
-			<?php if ( $editing || $is_new ) : ?>
-				<?php self::render_contact_form( $editing, $contact_error ); ?>
-			<?php endif; ?>
-
 			<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only result flag. ?>
 			<?php if ( isset( $_GET['deleted'] ) ) : ?>
 				<div class="notice notice-success is-dismissible">
@@ -630,108 +734,152 @@ final class HATNCH_Admin {
 				<div class="notice notice-error"><p><?php echo esc_html__( 'The Default Contact could not be changed.', 'hatnikotni-chat' ); ?></p></div>
 			<?php endif; ?>
 
-			<section class="hatnch-panel hatnch-panel--table">
-				<div class="hatnch-panel__header">
-					<div>
-						<h2><?php echo esc_html__( 'Contact list', 'hatnikotni-chat' ); ?></h2>
-						<p><?php echo esc_html__( 'Inactive contacts remain available for historical analytics and can be activated again later.', 'hatnikotni-chat' ); ?></p>
-					</div>
-					<span class="hatnch-count-badge"><?php echo esc_html( number_format_i18n( count( $contacts ) ) ); ?></span>
-				</div>
+			<?php if ( $editing || $is_new ) : ?>
+				<?php self::render_contact_form( $editing, $contact_error, $default_contact_id ); ?>
+			<?php else : ?>
+				<?php self::render_contact_list( $contacts, $default_contact_id ); ?>
+			<?php endif; ?>
+		<?php
+		self::close_workspace();
+	}
 
-				<div class="hatnch-table-wrap" role="region" aria-label="<?php echo esc_attr__( 'Contact list; scroll horizontally to view all columns', 'hatnikotni-chat' ); ?>" tabindex="0">
-					<table class="widefat fixed striped hatnch-contacts-table">
-						<thead>
-							<tr>
-								<th scope="col"><?php echo esc_html__( 'ID', 'hatnikotni-chat' ); ?></th>
-								<th scope="col"><?php echo esc_html__( 'Name', 'hatnikotni-chat' ); ?></th>
-								<th scope="col"><?php echo esc_html__( 'Phone', 'hatnikotni-chat' ); ?></th>
-								<th scope="col"><?php echo esc_html__( 'Role', 'hatnikotni-chat' ); ?></th>
-								<th scope="col"><?php echo esc_html__( 'Status', 'hatnikotni-chat' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php if ( empty( $contacts ) ) : ?>
-								<tr><td colspan="5"><?php echo esc_html__( 'No contacts yet.', 'hatnikotni-chat' ); ?></td></tr>
-							<?php else : ?>
-								<?php foreach ( $contacts as $contact ) : ?>
-									<?php
-									$contact_id               = absint( $contact['id'] );
-									$is_default               = $contact_id === $default_contact_id;
-									$set_default_confirmation = sprintf(
-										/* translators: %1$s: contact name. */
-										__( 'Set %1$s as the Default Contact? New Direct-routing interactions will go to %1$s. The previous Default Contact will remain active.', 'hatnikotni-chat' ),
-										$contact['name']
-									);
-									$delete_confirmation = __( 'Permanently delete this contact? This cannot be undone. Historical analytics events will be retained but anonymized for this contact.', 'hatnikotni-chat' );
-									?>
-									<tr>
-										<td><span class="hatnch-contact-id"><?php echo esc_html( (string) $contact_id ); ?></span></td>
-										<td>
-											<?php if ( $is_default ) : ?>
-												<span class="hatnch-default-badge"><?php echo esc_html__( 'Default', 'hatnikotni-chat' ); ?></span>
-											<?php endif; ?>
-											<strong class="hatnch-contact-name" title="<?php echo esc_attr( $contact['name'] ); ?>"><?php echo esc_html( $contact['name'] ); ?></strong>
-											<?php if ( ! empty( $contact['description'] ) ) : ?>
-												<span class="hatnch-table-meta"><?php echo esc_html( $contact['description'] ); ?></span>
-											<?php endif; ?>
-											<div class="hatnch-row-actions">
-												<a href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts&edit=' . $contact_id ) ); ?>"><?php echo esc_html__( 'Edit', 'hatnikotni-chat' ); ?></a>
-												<?php if ( ! $is_default && 1 === (int) $contact['status'] ) : ?>
-													<span aria-hidden="true">|</span>
-													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-row-action-form" onsubmit="return window.confirm(<?php echo esc_attr( wp_json_encode( $set_default_confirmation ) ); ?>);">
-														<input type="hidden" name="action" value="hatnch_set_default_contact">
-														<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>">
-														<?php wp_nonce_field( 'hatnch_set_default_contact_' . $contact_id, 'hatnch_default_nonce' ); ?>
-														<button type="submit" class="hatnch-row-action-link"><?php echo esc_html__( 'Set as Default', 'hatnikotni-chat' ); ?></button>
-													</form>
-												<?php endif; ?>
-												<?php if ( ! $is_default ) : ?>
-													<span aria-hidden="true">|</span>
-													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-row-action-form">
-														<input type="hidden" name="action" value="hatnch_toggle_contact">
-														<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>">
-														<?php wp_nonce_field( 'hatnch_toggle_contact_' . $contact_id, 'hatnch_toggle_nonce' ); ?>
-														<button type="submit" class="hatnch-row-action-link"><?php echo 1 === (int) $contact['status'] ? esc_html__( 'Deactivate', 'hatnikotni-chat' ) : esc_html__( 'Activate', 'hatnikotni-chat' ); ?></button>
-													</form>
-													<span aria-hidden="true">|</span>
-													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm(<?php echo esc_attr( wp_json_encode( $delete_confirmation ) ); ?>);">
-														<input type="hidden" name="action" value="hatnch_delete_contact">
-														<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>">
-														<?php wp_nonce_field( 'hatnch_delete_contact_' . $contact_id, 'hatnch_delete_nonce' ); ?>
-														<button type="submit" class="hatnch-delete-contact"><?php echo esc_html__( 'Delete', 'hatnikotni-chat' ); ?></button>
-													</form>
-												<?php else : ?>
-													<span class="hatnch-protected-note"><?php echo esc_html__( 'Protected while Default', 'hatnikotni-chat' ); ?></span>
-												<?php endif; ?>
-											</div>
-										</td>
-										<td>
-											<span class="hatnch-mono"><?php echo esc_html( $contact['phone'] ); ?></span>
-											<?php $phone_check = HATNCH_Contacts::parse_phone( (string) $contact['phone'] ); ?>
-											<?php if ( is_wp_error( $phone_check ) ) : ?>
-												<span class="hatnch-table-meta hatnch-field-error"><?php echo esc_html( $phone_check->get_error_message() ); ?></span>
-											<?php else : ?>
-												<a class="hatnch-test-number" href="<?php echo esc_url( HATNCH_WhatsApp::build_url( $phone_check ) ); ?>" target="_blank" rel="noopener noreferrer">
-													<?php echo esc_html__( 'Test this number', 'hatnikotni-chat' ); ?>
-													<span class="screen-reader-text"><?php echo esc_html( $contact['name'] ); ?></span>
-												</a>
-											<?php endif; ?>
-										</td>
-										<td><?php echo esc_html( $contact['role'] ); ?></td>
-										<td>
-											<span class="hatnch-status-badge <?php echo 1 === (int) $contact['status'] ? 'is-active' : 'is-inactive'; ?>">
-												<?php echo 1 === (int) $contact['status'] ? esc_html__( 'Active', 'hatnikotni-chat' ) : esc_html__( 'Inactive', 'hatnikotni-chat' ); ?>
-											</span>
-										</td>
-									</tr>
-									<?php endforeach; ?>
-							<?php endif; ?>
-						</tbody>
-					</table>
-				</div>
-			</section>
+	/**
+	 * Contact list, or a first step when there is none.
+	 *
+	 * @param array $contacts   All contacts.
+	 * @param int   $default_id ID of the Default Contact.
+	 */
+	private static function render_contact_list( array $contacts, int $default_id ): void {
+		$new_url = admin_url( 'admin.php?page=hatnch-contacts&action=new' );
+		$roles   = self::role_labels();
+		?>
+		<div class="hatnch-heading-row">
+			<?php self::render_heading( __( 'Contacts', 'hatnikotni-chat' ), __( 'The people or teams who receive WhatsApp enquiries.', 'hatnikotni-chat' ) ); ?>
+			<?php if ( ! empty( $contacts ) ) : ?>
+				<a href="<?php echo esc_url( $new_url ); ?>" class="button button-primary"><?php echo esc_html__( 'Add Contact', 'hatnikotni-chat' ); ?></a>
+			<?php endif; ?>
 		</div>
+		<?php if ( empty( $contacts ) ) : ?>
+			<section class="hatnch-panel hatnch-empty">
+				<span class="dashicons dashicons-groups" aria-hidden="true"></span>
+				<h3><?php echo esc_html__( 'No contacts yet.', 'hatnikotni-chat' ); ?></h3>
+				<p><?php echo esc_html__( 'Add the first WhatsApp number. The button appears on your site once somebody can receive visitors.', 'hatnikotni-chat' ); ?></p>
+				<a href="<?php echo esc_url( $new_url ); ?>" class="button button-primary"><?php echo esc_html__( 'Add Contact', 'hatnikotni-chat' ); ?></a>
+			</section>
+			<?php
+			return;
+		endif;
+		?>
+		<section class="hatnch-panel hatnch-panel--flush">
+			<table class="hatnch-contacts">
+				<caption class="screen-reader-text"><?php echo esc_html__( 'Contact list', 'hatnikotni-chat' ); ?></caption>
+				<thead>
+					<tr>
+						<th scope="col"><?php echo esc_html__( 'Name', 'hatnikotni-chat' ); ?></th>
+						<th scope="col"><?php echo esc_html__( 'Phone', 'hatnikotni-chat' ); ?></th>
+						<th scope="col"><?php echo esc_html__( 'Role', 'hatnikotni-chat' ); ?></th>
+						<th scope="col"><?php echo esc_html__( 'Status', 'hatnikotni-chat' ); ?></th>
+						<th scope="col"><span class="screen-reader-text"><?php echo esc_html__( 'Actions', 'hatnikotni-chat' ); ?></span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $contacts as $contact ) : ?>
+						<?php
+						$is_active   = 1 === (int) $contact['status'];
+						$phone_check = HATNCH_Contacts::parse_phone( (string) $contact['phone'] );
+						?>
+						<tr<?php echo $is_active ? '' : ' class="is-inactive"'; ?>>
+							<th scope="row">
+								<span class="hatnch-avatar" aria-hidden="true"><?php echo esc_html( self::initial( (string) $contact['name'] ) ); ?></span>
+								<span class="hatnch-contacts__name">
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts&edit=' . absint( $contact['id'] ) ) ); ?>"><?php echo esc_html( $contact['name'] ); ?></a>
+									<?php if ( absint( $contact['id'] ) === $default_id ) : ?>
+										<span class="hatnch-default-badge"><?php echo esc_html__( 'Default', 'hatnikotni-chat' ); ?></span>
+									<?php endif; ?>
+									<?php if ( ! empty( $contact['description'] ) ) : ?>
+										<small><?php echo esc_html( $contact['description'] ); ?></small>
+									<?php endif; ?>
+								</span>
+							</th>
+							<td data-label="<?php echo esc_attr__( 'Phone', 'hatnikotni-chat' ); ?>">
+								<span class="hatnch-phone"><?php echo esc_html( $contact['phone'] ); ?></span>
+								<?php if ( is_wp_error( $phone_check ) ) : ?>
+									<span class="hatnch-field-error"><?php echo esc_html( $phone_check->get_error_message() ); ?></span>
+								<?php else : ?>
+									<a class="hatnch-test-number" href="<?php echo esc_url( HATNCH_WhatsApp::build_url( $phone_check ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Test this number', 'hatnikotni-chat' ); ?><span class="screen-reader-text"> <?php echo esc_html( $contact['name'] ); ?></span></a>
+								<?php endif; ?>
+							</td>
+							<td data-label="<?php echo esc_attr__( 'Role', 'hatnikotni-chat' ); ?>">
+								<?php if ( '' === (string) $contact['role'] ) : ?>
+									<span class="hatnch-muted"><?php echo esc_html__( 'Unassigned', 'hatnikotni-chat' ); ?></span>
+								<?php else : ?>
+									<?php echo esc_html( $roles[ $contact['role'] ] ?? $contact['role'] ); ?>
+								<?php endif; ?>
+							</td>
+							<td data-label="<?php echo esc_attr__( 'Status', 'hatnikotni-chat' ); ?>"><span class="hatnch-status-badge <?php echo $is_active ? 'is-active' : 'is-inactive'; ?>"><?php echo $is_active ? esc_html__( 'Active', 'hatnikotni-chat' ) : esc_html__( 'Inactive', 'hatnikotni-chat' ); ?></span></td>
+							<td class="hatnch-contacts__actions"><?php self::render_contact_actions( $contact, $default_id ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</section>
+		<p class="hatnch-note"><?php echo esc_html__( 'Inactive contacts keep their analytics history and can be activated again. To deactivate or delete the Default Contact, choose another default first.', 'hatnikotni-chat' ); ?></p>
+		<?php
+	}
+
+	/** First letter of a name, for the avatar. */
+	private static function initial( string $name ): string {
+		$name = trim( $name );
+		return function_exists( 'mb_substr' ) ? mb_strtoupper( mb_substr( $name, 0, 1, 'UTF-8' ), 'UTF-8' ) : strtoupper( substr( $name, 0, 1 ) );
+	}
+
+	/** Edit link and the less frequent actions of one contact. */
+	private static function render_contact_actions( array $contact, int $default_id ): void {
+		$id        = absint( $contact['id'] );
+		$is_active = 1 === (int) $contact['status'];
+		?>
+		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts&edit=' . $id ) ); ?>"><?php echo esc_html__( 'Edit', 'hatnikotni-chat' ); ?><span class="screen-reader-text"> <?php echo esc_html( $contact['name'] ); ?></span></a>
+		<?php
+		if ( $id === $default_id ) {
+			return;
+		}
+		$set_default_confirmation = sprintf(
+			/* translators: %1$s: contact name. */
+			__( 'Set %1$s as the Default Contact? New Direct-routing interactions will go to %1$s. The previous Default Contact will remain active.', 'hatnikotni-chat' ),
+			$contact['name']
+		);
+		$delete_confirmation = __( 'Permanently delete this contact? This cannot be undone. Historical analytics events will be retained but anonymized for this contact.', 'hatnikotni-chat' );
+		?>
+		<details class="hatnch-menu">
+			<summary class="button"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 8.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm6 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Zm6 0a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/></svg><span class="screen-reader-text">
+				<?php
+				/* translators: %s: contact name. */
+				echo esc_html( sprintf( __( 'More actions for %s', 'hatnikotni-chat' ), $contact['name'] ) );
+				?>
+			</span></summary>
+			<div class="hatnch-menu__items">
+				<?php if ( $is_active ) : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm(<?php echo esc_attr( wp_json_encode( $set_default_confirmation ) ); ?>);">
+						<input type="hidden" name="action" value="hatnch_set_default_contact">
+						<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $id ); ?>">
+						<?php wp_nonce_field( 'hatnch_set_default_contact_' . $id, 'hatnch_default_nonce' ); ?>
+						<button type="submit"><?php echo esc_html__( 'Set as Default', 'hatnikotni-chat' ); ?></button>
+					</form>
+				<?php endif; ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="hatnch_toggle_contact">
+					<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $id ); ?>">
+					<?php wp_nonce_field( 'hatnch_toggle_contact_' . $id, 'hatnch_toggle_nonce' ); ?>
+					<button type="submit"><?php echo $is_active ? esc_html__( 'Deactivate', 'hatnikotni-chat' ) : esc_html__( 'Activate', 'hatnikotni-chat' ); ?></button>
+				</form>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return window.confirm(<?php echo esc_attr( wp_json_encode( $delete_confirmation ) ); ?>);">
+					<input type="hidden" name="action" value="hatnch_delete_contact">
+					<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $id ); ?>">
+					<?php wp_nonce_field( 'hatnch_delete_contact_' . $id, 'hatnch_delete_nonce' ); ?>
+					<button type="submit" class="is-destructive"><?php echo esc_html__( 'Delete', 'hatnikotni-chat' ); ?></button>
+				</form>
+			</div>
+		</details>
 		<?php
 	}
 
@@ -790,7 +938,7 @@ final class HATNCH_Admin {
 		}
 	}
 
-	private static function render_contact_form( ?array $contact, string $error = '' ): void {
+	private static function render_contact_form( ?array $contact, string $error, int $default_id ): void {
 		$contact = $contact ?? array(
 			'id'          => 0,
 			'name'        => '',
@@ -812,58 +960,68 @@ final class HATNCH_Admin {
 		}
 		$form_errors   = self::contact_form_errors();
 		$invalid_field = $form_errors[ $error ]['field'] ?? '';
+		$list_url      = admin_url( 'admin.php?page=hatnch-contacts' );
+		$is_default    = $contact['id'] && absint( $contact['id'] ) === $default_id;
+		$roles         = self::role_labels();
+		// Keep a role stored by an extension or an older version instead of clearing it on save.
+		if ( '' !== (string) $contact['role'] && ! isset( $roles[ $contact['role'] ] ) ) {
+			$roles[ $contact['role'] ] = $contact['role'];
+		}
 		?>
-		<section class="hatnch-panel hatnch-contact-form">
-			<div class="hatnch-panel__header">
-				<div>
-					<h2><?php echo $contact['id'] ? esc_html__( 'Edit Contact', 'hatnikotni-chat' ) : esc_html__( 'Add Contact', 'hatnikotni-chat' ); ?></h2>
-					<p><?php echo esc_html__( 'Keep contact details accurate so routing and analytics remain reliable.', 'hatnikotni-chat' ); ?></p>
+		<a class="hatnch-back" href="<?php echo esc_url( $list_url ); ?>"><span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span><?php echo esc_html__( 'All contacts', 'hatnikotni-chat' ); ?></a>
+		<?php self::render_heading( $contact['id'] ? __( 'Edit Contact', 'hatnikotni-chat' ) : __( 'Add Contact', 'hatnikotni-chat' ), __( 'Fields marked * are required.', 'hatnikotni-chat' ) ); ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-contact-form" data-hatnch-settings>
+			<input type="hidden" name="action" value="hatnch_save_contact">
+			<input type="hidden" name="id" value="<?php echo esc_attr( $contact['id'] ); ?>">
+			<?php wp_nonce_field( 'hatnch_save_contact', 'hatnch_nonce' ); ?>
+			<section class="hatnch-panel">
+				<div class="hatnch-setting">
+					<label for="hatnch-name"><?php echo esc_html__( 'Name', 'hatnikotni-chat' ); ?> <span aria-hidden="true">*</span></label>
+					<input id="hatnch-name" name="name" type="text" maxlength="100" required autocomplete="off" value="<?php echo esc_attr( $contact['name'] ); ?>"<?php echo 'name' === $invalid_field ? ' aria-invalid="true" aria-describedby="hatnch-name-error"' : ''; ?>>
+					<?php self::render_field_error( 'name', $error ); ?>
 				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-phone"><?php echo esc_html__( 'WhatsApp Number', 'hatnikotni-chat' ); ?> <span aria-hidden="true">*</span></label>
+					<input id="hatnch-phone" name="phone" type="tel" maxlength="40" inputmode="tel" placeholder="<?php echo esc_attr__( '601234567890', 'hatnikotni-chat' ); ?>" required autocomplete="off" value="<?php echo esc_attr( $contact['phone'] ); ?>" aria-describedby="hatnch-phone-help<?php echo 'phone' === $invalid_field ? ' hatnch-phone-error' : ''; ?>"<?php echo 'phone' === $invalid_field ? ' aria-invalid="true"' : ''; ?>>
+					<?php self::render_field_error( 'phone', $error ); ?>
+					<p class="description" id="hatnch-phone-help"><?php echo esc_html__( 'Include the country code. Spaces, hyphens and + are fine.', 'hatnikotni-chat' ); ?></p>
+				</div>
+				<?php if ( $is_default ) : ?>
+					<input type="hidden" name="status" value="1">
+					<p class="description"><?php echo esc_html__( 'This is the Default Contact, so it stays active.', 'hatnikotni-chat' ); ?></p>
+				<?php else : ?>
+					<?php self::render_switch( 'status', 1 === (int) $contact['status'], __( 'Active contact', 'hatnikotni-chat' ), __( 'Only active contacts receive visitors.', 'hatnikotni-chat' ) ); ?>
+				<?php endif; ?>
+			</section>
+			<section class="hatnch-panel">
+				<h3><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></h3>
+				<div class="hatnch-setting">
+					<label for="hatnch-role"><?php echo esc_html__( 'Role', 'hatnikotni-chat' ); ?></label>
+					<select id="hatnch-role" name="role" aria-describedby="hatnch-role-help">
+						<option value=""><?php echo esc_html__( 'Unassigned', 'hatnikotni-chat' ); ?></option>
+						<?php foreach ( $roles as $role => $role_name ) : ?>
+							<option value="<?php echo esc_attr( $role ); ?>" <?php selected( $contact['role'], $role ); ?>><?php echo esc_html( $role_name ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description" id="hatnch-role-help"><?php echo esc_html__( 'Used when visitors choose a topic: the topic goes to active contacts with this role.', 'hatnikotni-chat' ); ?></p>
+				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-description"><?php echo esc_html__( 'Description', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-description" name="description" type="text" maxlength="255" placeholder="<?php echo esc_attr__( 'Short internal note about this contact.', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $contact['description'] ); ?>"<?php echo 'description' === $invalid_field ? ' aria-invalid="true" aria-describedby="hatnch-description-error"' : ''; ?>>
+					<?php self::render_field_error( 'description', $error ); ?>
+				</div>
+				<div class="hatnch-setting">
+					<label for="hatnch-sort-order"><?php echo esc_html__( 'Sort Order', 'hatnikotni-chat' ); ?></label>
+					<input id="hatnch-sort-order" name="sort_order" type="number" min="0" aria-describedby="hatnch-sort-order-help" value="<?php echo esc_attr( $contact['sort_order'] ); ?>">
+					<p class="description" id="hatnch-sort-order-help"><?php echo esc_html__( 'Lower numbers come first in the list and in Round robin.', 'hatnikotni-chat' ); ?></p>
+				</div>
+			</section>
+			<div class="hatnch-savebar">
+				<?php submit_button( $contact['id'] ? __( 'Update Contact', 'hatnikotni-chat' ) : __( 'Add Contact', 'hatnikotni-chat' ), 'primary', '', false ); ?>
+				<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php echo esc_html__( 'Cancel', 'hatnikotni-chat' ); ?></a>
+				<span class="hatnch-savebar__status" role="status" data-hatnch-unsaved="<?php echo esc_attr__( 'You have unsaved changes.', 'hatnikotni-chat' ); ?>"></span>
 			</div>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="hatnch-contact-form__body">
-				<input type="hidden" name="action" value="hatnch_save_contact">
-				<input type="hidden" name="id" value="<?php echo esc_attr( $contact['id'] ); ?>">
-				<?php wp_nonce_field( 'hatnch_save_contact', 'hatnch_nonce' ); ?>
-				<p class="hatnch-required-note"><span aria-hidden="true">*</span> <?php echo esc_html__( 'Required fields', 'hatnikotni-chat' ); ?></p>
-				<div class="hatnch-contact-grid">
-					<div class="hatnch-field">
-						<label for="hatnch-name"><?php echo esc_html__( 'Name', 'hatnikotni-chat' ); ?> <span class="hatnch-required-mark" aria-hidden="true">*</span><span class="screen-reader-text"><?php echo esc_html__( '(required)', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-name" name="name" type="text" maxlength="100" required aria-required="true" autocomplete="off" value="<?php echo esc_attr( $contact['name'] ); ?>"<?php echo 'name' === $invalid_field ? ' aria-invalid="true" aria-describedby="hatnch-name-error"' : ''; ?>>
-						<?php self::render_field_error( 'name', $error ); ?>
-					</div>
-					<div class="hatnch-field">
-						<label for="hatnch-phone"><?php echo esc_html__( 'WhatsApp Number', 'hatnikotni-chat' ); ?> <span class="hatnch-required-mark" aria-hidden="true">*</span><span class="screen-reader-text"><?php echo esc_html__( '(required)', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-phone" name="phone" type="tel" maxlength="40" inputmode="tel" placeholder="<?php echo esc_attr__( '601234567890', 'hatnikotni-chat' ); ?>" required aria-required="true" autocomplete="off" value="<?php echo esc_attr( $contact['phone'] ); ?>" aria-describedby="hatnch-phone-help<?php echo 'phone' === $invalid_field ? ' hatnch-phone-error' : ''; ?>"<?php echo 'phone' === $invalid_field ? ' aria-invalid="true"' : ''; ?>>
-						<?php self::render_field_error( 'phone', $error ); ?>
-						<p class="description" id="hatnch-phone-help"><?php echo esc_html__( 'Include the country code. Spaces, hyphens and + are fine.', 'hatnikotni-chat' ); ?></p>
-					</div>
-					<div class="hatnch-field">
-						<label for="hatnch-role"><?php echo esc_html__( 'Role', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
-						<select id="hatnch-role" name="role"><option value=""><?php echo esc_html__( 'Unassigned', 'hatnikotni-chat' ); ?></option><option value="general_enquiries" <?php selected( $contact['role'], 'general_enquiries' ); ?>><?php echo esc_html__( 'General Enquiries', 'hatnikotni-chat' ); ?></option><option value="business_support" <?php selected( $contact['role'], 'business_support' ); ?>><?php echo esc_html__( 'Business Support', 'hatnikotni-chat' ); ?></option><option value="partnerships" <?php selected( $contact['role'], 'partnerships' ); ?>><?php echo esc_html__( 'Sales & Partnerships', 'hatnikotni-chat' ); ?></option></select><p class="description"><?php echo esc_html__( 'Assign a routing role. Only active contacts assigned to the selected role are eligible for purpose routing.', 'hatnikotni-chat' ); ?></p>
-					</div>
-					<div class="hatnch-field">
-						<label for="hatnch-description"><?php echo esc_html__( 'Description', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-description" name="description" type="text" maxlength="255" placeholder="<?php echo esc_attr__( 'Short internal note about this contact.', 'hatnikotni-chat' ); ?>" value="<?php echo esc_attr( $contact['description'] ); ?>">
-						<?php self::render_field_error( 'description', $error ); ?>
-					</div>
-					<div class="hatnch-field">
-						<label for="hatnch-sort-order"><?php echo esc_html__( 'Sort Order', 'hatnikotni-chat' ); ?> <span class="hatnch-optional-mark"><?php echo esc_html__( 'Optional', 'hatnikotni-chat' ); ?></span></label>
-						<input id="hatnch-sort-order" name="sort_order" type="number" min="0" value="<?php echo esc_attr( $contact['sort_order'] ); ?>">
-						<p class="description"><?php echo esc_html__( 'Lower numbers appear first in the admin and round-robin sequence.', 'hatnikotni-chat' ); ?></p>
-					</div>
-				</div>
-				<div class="hatnch-form-actions">
-					<?php submit_button( $contact['id'] ? __( 'Update Contact', 'hatnikotni-chat' ) : __( 'Add Contact', 'hatnikotni-chat' ), 'primary', '', false ); ?>
-					<a class="hatnch-button hatnch-button--ghost" href="<?php echo esc_url( admin_url( 'admin.php?page=hatnch-contacts' ) ); ?>"><?php echo esc_html__( 'Cancel', 'hatnikotni-chat' ); ?></a>
-					<label class="hatnch-status-switch">
-						<span class="hatnch-status-switch__text"><?php echo esc_html__( 'Status', 'hatnikotni-chat' ); ?></span>
-						<input name="status" type="checkbox" role="switch" value="1" <?php checked( 1, (int) $contact['status'] ); ?> aria-label="<?php echo esc_attr__( 'Active contact', 'hatnikotni-chat' ); ?>">
-						<span class="hatnch-status-switch__track" aria-hidden="true"></span>
-						<span class="hatnch-status-switch__state"><?php echo 1 === (int) $contact['status'] ? esc_html__( 'Active', 'hatnikotni-chat' ) : esc_html__( 'Inactive', 'hatnikotni-chat' ); ?></span>
-					</label>
-				</div>
-			</form>
-		</section>
+		</form>
 		<?php
 	}
 

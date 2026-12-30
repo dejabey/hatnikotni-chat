@@ -33,6 +33,7 @@ The configured global routing method also controls selection within the role-eli
 - **Random:** choose one eligible contact at random.
 - **Round Robin:** rotate within each standardized role using role-specific state. The role queues do not share a counter.
 - **No eligible contact:** fall back to the existing global routing behavior. This preserves the established Default/Random/Round Robin behavior rather than producing a dead-end.
+- **Hidden topic (0.1.33):** the administrator can choose "Do not show this topic" per topic (`hatnch_hidden` in `purpose_roles`). With every topic hidden, the button links to WhatsApp directly. A click on a hidden topic from a cached page uses global routing.
 - **Unknown purpose ID:** use global routing. The request never supplies a phone number or role, only an allow-listed purpose identifier.
 
 Direct with multiple contacts is intentionally deterministic: Default Contact when eligible, otherwise first eligible contact. If evenly distributing work is desired, select Random or Round Robin.

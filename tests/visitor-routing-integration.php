@@ -109,6 +109,22 @@ $hatnch_html = $hatnch_button();
 $hatnch_expect( str_contains( $hatnch_html, 'hatnch_purpose=technical_question' ) && ! str_contains( $hatnch_html, 'hatnch_purpose=business_partnerships' ), 'topics that reach nobody are not offered' );
 $hatnch_set( array( 'default_contact' => (int) $hatnch_first['id'], 'purpose_routing_enabled' => false ) );
 
+// 4b. A hidden topic is not offered, and hiding all of them links the button to WhatsApp.
+$hatnch_all_hidden = array_fill_keys( array_keys( HATNCH_Routing::PURPOSE_ROLES ), HATNCH_Routing::PURPOSE_HIDDEN );
+$hatnch_set( array( 'purpose_routing_enabled' => true, 'purpose_roles' => array_merge( HATNCH_Routing::PURPOSE_ROLES, array( 'technical_question' => HATNCH_Routing::PURPOSE_HIDDEN ) ) ) );
+$hatnch_html = $hatnch_button();
+$hatnch_expect( ! str_contains( $hatnch_html, 'hatnch_purpose=technical_question' ) && 3 === substr_count( $hatnch_html, 'hatnch_purpose=' ), 'only the hidden topic is left out' );
+$hatnch_set( array( 'purpose_roles' => $hatnch_all_hidden ) );
+$hatnch_html = $hatnch_button();
+$hatnch_expect( str_contains( $hatnch_html, 'hatnch_whatsapp_click' ) && ! str_contains( $hatnch_html, 'hatnch-purpose-panel' ), 'with every topic hidden the button links to WhatsApp' );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1', 'default_contact' => (string) $hatnch_first['id'], 'purpose_routing_enabled' => '1', 'purpose_roles' => $hatnch_all_hidden ) );
+$hatnch_expect( $hatnch_all_hidden === HATNCH_Settings::get( 'purpose_roles' ) && 4 === preg_match_all( '/value="hatnch_hidden"\s+selected/', $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) ) ), 'hidden topics are saved and shown as hidden' );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1', 'default_contact' => (string) $hatnch_first['id'] ) );
+$hatnch_expect( $hatnch_all_hidden === HATNCH_Settings::get( 'purpose_roles' ), 'a save without topic fields keeps hidden topics hidden' );
+$hatnch_saved = HATNCH_Settings::all();
+unset( $hatnch_saved['purpose_roles'], $hatnch_saved['purpose_roles_reviewed'] );
+update_option( 'hatnch_settings', $hatnch_saved, false );
+
 // 5. The whole message reaches WhatsApp.
 foreach ( array( 'Produk A & B, harga?', 'Pesanan #123', '1+1 = 50% & "percuma"', "Baris satu\nBaris dua", 'Selamat pagi 👋' ) as $hatnch_message ) {
 	$hatnch_expect( $hatnch_message === $hatnch_text( HATNCH_WhatsApp::build_url( '60123456789', $hatnch_message ) ), 'message survives: ' . wp_json_encode( $hatnch_message ) );
@@ -126,7 +142,7 @@ $hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1'
 $hatnch_expect( $hatnch_all_general === HATNCH_Settings::get( 'purpose_roles' ), 'a deliberate choice is saved' );
 $hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
 $hatnch_expect( 4 === preg_match_all( '/value="general_enquiries"\s+selected/', $hatnch_page ), 'a deliberate choice is still shown afterwards' );
-$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no contact has this role)' ), 'roles show who receives them' );
+$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no contact yet, follows the routing method)' ), 'roles show who receives them' );
 $hatnch_legacy = HATNCH_Settings::all();
 unset( $hatnch_legacy['purpose_roles_reviewed'] );
 update_option( 'hatnch_settings', $hatnch_legacy, false );
@@ -134,6 +150,45 @@ $hatnch_expect( 1 === preg_match_all( '/value="general_enquiries"\s+selected/', 
 $hatnch_legacy['purpose_routing_enabled'] = true;
 update_option( 'hatnch_settings', $hatnch_legacy, false );
 $hatnch_expect( 4 === preg_match_all( '/value="general_enquiries"\s+selected/', $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) ) ), 'a map in use is never changed' );
+
+// 7. The admin workspace (0.1.33): one form holds every section, and editing loses nothing.
+$_GET        = array( 'page' => 'hatnch', 'tab' => 'message' );
+$hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
+$hatnch_expect( 1 === preg_match( '/id="hatnch-pane-message" data-hatnch-pane="message">/', $hatnch_page ) && 1 === preg_match( '/id="hatnch-pane-setup"[^>]* hidden>/', $hatnch_page ), 'the requested section is open without JavaScript' );
+$hatnch_form = substr( $hatnch_page, (int) strpos( $hatnch_page, 'data-hatnch-settings' ), (int) strpos( $hatnch_page, '</form>' ) - (int) strpos( $hatnch_page, 'data-hatnch-settings' ) );
+foreach ( array( 'enabled', 'default_contact', 'default_message', 'button_label', 'button_show_label', 'button_position', 'show_desktop', 'show_mobile', 'greeting_enabled', 'greeting_title', 'greeting_text', 'greeting_delay', 'routing_method', 'purpose_routing_enabled', 'purpose_roles[technical_question]', 'support_email', 'support_url' ) as $hatnch_name ) {
+	$hatnch_expect( str_contains( $hatnch_form, 'name="' . $hatnch_name . '"' ), 'settings form submits ' . $hatnch_name );
+}
+$hatnch_expect( substr_count( $hatnch_page, '<div' ) === substr_count( $hatnch_page, '</div>' ), 'settings page div tags are balanced' );
+$hatnch_expect( ! str_contains( $hatnch_page, 'data-hatnch-nav="integrations"' ), 'Extensions is hidden when nothing is registered' );
+add_filter(
+	'hatnch_admin_extension_panels',
+	$hatnch_panel = static fn() => array(
+		array(
+			'title'    => 'Demo module',
+			'callback' => static function () {
+				echo 'demo-module-body';
+			},
+		),
+	)
+);
+$_GET        = array( 'page' => 'hatnch', 'tab' => 'integrations' );
+$hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
+$hatnch_expect( str_contains( $hatnch_page, 'data-hatnch-nav="integrations"' ) && 1 === substr_count( $hatnch_page, 'demo-module-body' ), 'a registered extension panel is shown once' );
+remove_filter( 'hatnch_admin_extension_panels', $hatnch_panel );
+
+$_GET        = array( 'page' => 'hatnch-contacts', 'edit' => (string) $hatnch_first['id'] );
+$hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_contacts' ) );
+$hatnch_expect( str_contains( $hatnch_page, '<input type="hidden" name="status" value="1">' ), 'editing the Default Contact keeps it active' );
+$wpdb->update( $hatnch_table, array( 'role' => 'Custom role' ), array( 'id' => (int) $hatnch_first['id'] ) );
+wp_cache_flush();
+$hatnch_expect( 1 === preg_match( '/<option value="Custom role"\s+selected/', $hatnch_capture( array( 'HATNCH_Admin', 'render_contacts' ) ) ), 'an unknown stored role is kept in the form' );
+$_GET        = array( 'page' => 'hatnch-contacts' );
+$hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_contacts' ) );
+$hatnch_expect( 1 === substr_count( $hatnch_page, 'value="hatnch_delete_contact"' ) && substr_count( $hatnch_page, '<div' ) === substr_count( $hatnch_page, '</div>' ), 'only the other contact can be deleted, and the list markup is balanced' );
+$hatnch_page = $hatnch_capture( array( 'HATNCH_Analytics_Admin', 'render' ) );
+$hatnch_expect( str_contains( $hatnch_page, 'value="hatnch_delete_analytics_range"' ) && str_contains( $hatnch_page, 'value="hatnch_delete_analytics_all"' ) && substr_count( $hatnch_page, '<div' ) === substr_count( $hatnch_page, '</div>' ), 'analytics page is complete and balanced' );
+$_GET = array();
 
 // Restore the fixture for later tests in the same job.
 $wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $hatnch_table ) );
