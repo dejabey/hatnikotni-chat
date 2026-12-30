@@ -1,3 +1,18 @@
+## 0.1.33 — Admin redesign
+
+Admin only: no change to the visitor button, routing, consent, stored settings, database schema, click endpoint or shortcode.
+
+- **Navigation.** The same side menu is on every screen: Button, Messages, Routing, Contacts, Analytics, and Extensions only when a module registers a panel. On narrow screens it wraps above the content. The submenu "General" is now "Settings".
+- **Settings.** The old Setup tab is split into Button and Messages. All sections remain one form with one save, so switching sections keeps edits. Sections have their own URL and work with Back, and without JavaScript. New: live preview, dependent fields shown only when used, and a warning before leaving with unsaved changes. New `active_tab` value: `message`.
+- **Default Contact** moved to Routing and lists active contacts only.
+- **Contacts.** Secondary actions are in a per-contact menu; the table becomes cards on phones. Editing the Default Contact can no longer deactivate it. A stored role that is not in the list is kept instead of being cleared on save.
+- **Analytics.** Breakdowns show counts and share of clicks. The deletion forms (same actions, nonces and confirmations) are inside "Delete analytics data".
+- **Accessibility.** The accent is `#0b7340` instead of white on `#25d366` (1.98:1). Visible focus, keyboard-operable menus, reduced-motion and forced-colors rules.
+- `hatnch_admin_extension_panels` keeps its signature, but now also runs on the Contacts and Analytics screens to decide whether to show the Extensions link. Callbacks still run only on the settings screen.
+- `hatnikotni-chat-admin-tabs.js` is renamed `hatnikotni-chat-admin.js`. No external libraries or fonts.
+- Malay: 235/235 strings. WordPress.org screenshots 2 to 4 replaced.
+- Floating widget offset settings move to 0.1.34.
+
 ## 0.1.32 — UX fixes before the first WordPress.org upload
 
 From the UX review of 0.1.31 (2026-12-30). Each item has a regression test.

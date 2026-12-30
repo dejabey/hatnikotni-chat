@@ -1,3 +1,16 @@
+# CURRENT PROJECT STATE — 2026-12-31 (0.1.33 candidate: admin redesign)
+
+> **Start here in a new session.** The 0.1.32 section below still applies to PR #12.
+
+- **Request (owner, 2026-12-30 23:45 MYT):** redesign the admin to be more modern and easier to navigate. The scope and version number were chosen by Claude: 0.1.33, separate from 0.1.32.
+- **0.1.33 on `dev/0.1.33`: candidate, stacked on `dev/0.1.32`; not merged, tagged or released.** Merge PR #12 first, then point the 0.1.33 PR at `main`. 0.1.32 can still ship on its own. See `CHANGELOG.md` for the changes.
+- **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium):** `tests/visitor-routing-integration.php` (extended for the new screens), `tests/skeleton-contract.sh`, PHPCS, and a scripted browser run of saving, section switching, Back, unsaved-changes warning, contact actions, form errors, export and deletion. English and Malay at 1440 and 390 px had no horizontal overflow. Text contrast measured at least 4.5:1 on the settings and contact-list screens.
+- **Not tested:** staging, production, Safari, Firefox, real phones, screen readers, WordPress 6.6 (the minimum), and a real extension panel (only a test panel).
+- **WordPress.org screenshots 2 to 4 in this branch show 0.1.33.** If 0.1.32 is uploaded to SVN first, use the images from its own commit.
+- **Next**, each with the owner's approval: staging test, merge, tag and Release, production, SVN. Offset settings move to 0.1.34.
+
+---
+
 # CURRENT PROJECT STATE — 2026-12-30 ~23:00 MYT (0.1.32 candidate: five UX fixes)
 
 > **Start here in a new session.** Read CLAUDE.md, then AI-DEVELOPMENT-PROTOCOL.md, then this section. Supersedes the sections below where they conflict.

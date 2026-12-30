@@ -78,4 +78,5 @@ Before implementation, audit how the site's commerce/theme currently models pack
 - Built-in purpose chooser is a simple choice panel. Per-purpose native multi-step form workflows are not implemented in this version.
 - Extension surfaces provide hooks and settings rendering only, not a fully packaged module manager or module installer.
 - Adding custom purposes requires corresponding route mapping and may require a module-provided configuration UX.
-- The settings tab UI is progressive JavaScript; when JavaScript is unavailable, the initial Setup pane remains visible, but other panes are not navigable.
+- Settings sections switch with progressive JavaScript. Without JavaScript, the side menu loads each section by URL.
+- Since 0.1.33 `hatnch_admin_extension_panels` runs on every plugin screen, to decide whether the Extensions link is shown. Keep the filter cheap and free of output; callbacks run only on the settings screen.

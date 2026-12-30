@@ -4,7 +4,7 @@ Tags: whatsapp, chat, contact, routing, analytics
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.1.32
+Stable tag: 0.1.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,13 @@ No. WooCommerce is a future optional integration and is not required by the core
 4. WhatsApp interaction analytics.
 
 == Changelog ==
+
+= 0.1.33 =
+* Redesigned admin screens: one side menu for Button, Messages, Routing, Contacts and Analytics on every screen. The contact list and settings now fit phone screens.
+* The settings show a live preview of the button, greeting and first message, and warn before unsaved changes are lost.
+* The Default Contact setting moved to Routing, beside the routing method that uses it.
+* Analytics shows each contact, device and campaign as a share of all clicks. Deleting records is now behind a separate section.
+* The visitor-facing button, routing, consent and stored settings are unchanged.
 
 = 0.1.32 =
 * Fix: the button is no longer shown when no contact can receive visitors. Before, it sent them to the home page. Administrators see a notice explaining why the button is hidden. The shortcode follows the same rule.
