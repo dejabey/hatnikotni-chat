@@ -19,6 +19,9 @@ final class HATNCH_Routing {
 		'technical_question'    => 'business_support',
 	);
 
+	/** Stored in place of a role when the administrator hides a topic from visitors. */
+	public const PURPOSE_HIDDEN = 'hatnch_hidden';
+
 	/** PII-free failure counter (counts and timestamps only). */
 	public const FAILURE_OPTION = 'hatnch_routing_failures';
 

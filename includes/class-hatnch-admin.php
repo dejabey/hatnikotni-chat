@@ -420,7 +420,7 @@ final class HATNCH_Admin {
 			<?php self::render_switch( 'purpose_routing_enabled', ! empty( $settings['purpose_routing_enabled'] ), __( 'Let visitors choose a topic', 'hatnikotni-chat' ), __( 'The button opens a short list of topics, and each topic goes to the contacts with the matching role.', 'hatnikotni-chat' ), 'hatnch-topic-fields' ); ?>
 			<div id="hatnch-topic-fields" class="hatnch-dependent">
 				<h3><?php echo esc_html__( 'Who receives each topic', 'hatnikotni-chat' ); ?></h3>
-				<p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact.', 'hatnikotni-chat' ); ?></p>
+				<p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact. If every topic is hidden, the button opens WhatsApp directly.', 'hatnikotni-chat' ); ?></p>
 				<?php foreach ( $topics as $topic => $topic_name ) : ?>
 					<div class="hatnch-setting hatnch-setting--inline">
 						<label for="hatnch-purpose-<?php echo esc_attr( $topic ); ?>"><?php echo esc_html( $topic_name ); ?></label>
@@ -428,6 +428,7 @@ final class HATNCH_Admin {
 							<?php foreach ( $roles as $role => $role_name ) : ?>
 								<option value="<?php echo esc_attr( $role ); ?>" <?php selected( $topic_map[ $topic ] ?? '', $role ); ?>><?php echo esc_html( $role_name ); ?></option>
 							<?php endforeach; ?>
+							<option value="<?php echo esc_attr( HATNCH_Routing::PURPOSE_HIDDEN ); ?>" <?php selected( $topic_map[ $topic ] ?? '', HATNCH_Routing::PURPOSE_HIDDEN ); ?>><?php echo esc_html__( 'Do not show this topic', 'hatnikotni-chat' ); ?></option>
 						</select>
 					</div>
 				<?php endforeach; ?>
@@ -493,6 +494,7 @@ final class HATNCH_Admin {
 				<div class="hatnch-preview__card"<?php echo empty( $settings['greeting_enabled'] ) ? ' hidden' : ''; ?>>
 					<strong data-hatnch-text="greeting_title" data-hatnch-fallback="<?php echo esc_attr__( 'Got a question?', 'hatnikotni-chat' ); ?>"><?php echo esc_html( '' !== $title ? $title : __( 'Got a question?', 'hatnikotni-chat' ) ); ?></strong>
 					<span data-hatnch-text="greeting_text" data-hatnch-fallback="<?php echo esc_attr__( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ); ?>"><?php echo esc_html( '' !== $text ? $text : __( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' ) ); ?></span>
+					<span class="hatnch-preview__cta"><?php echo esc_html__( 'Start a WhatsApp chat', 'hatnikotni-chat' ); ?></span>
 				</div>
 				<div class="hatnch-preview__button">
 					<span class="hatnch-preview__label" data-hatnch-text="button_label" data-hatnch-fallback="<?php echo esc_attr__( 'Contact Us', 'hatnikotni-chat' ); ?>"<?php echo array_key_exists( 'button_show_label', $settings ) && empty( $settings['button_show_label'] ) ? ' hidden' : ''; ?>><?php echo esc_html( '' !== (string) ( $settings['button_label'] ?? '' ) ? $settings['button_label'] : __( 'Contact Us', 'hatnikotni-chat' ) ); ?></span>
@@ -541,7 +543,7 @@ final class HATNCH_Admin {
 			'support_url'             => isset( $_POST['support_url'] ) ? esc_url_raw( wp_unslash( $_POST['support_url'] ), array( 'http', 'https' ) ) : '',
 		);
 
-		$allowed_roles = array( 'general_enquiries', 'business_support', 'partnerships' );
+		$allowed_roles = array( 'general_enquiries', 'business_support', 'partnerships', HATNCH_Routing::PURPOSE_HIDDEN );
 		$posted_routes = isset( $_POST['purpose_roles'] ) && is_array( $_POST['purpose_roles'] )
 			? map_deep( wp_unslash( $_POST['purpose_roles'] ), 'sanitize_key' )
 			: array();
@@ -592,6 +594,10 @@ final class HATNCH_Admin {
 		$map    = array();
 		foreach ( HATNCH_Routing::PURPOSE_ROLES as $purpose => $built_in ) {
 			$map[ $purpose ] = $built_in;
+			if ( HATNCH_Routing::PURPOSE_HIDDEN === ( $saved[ $purpose ] ?? '' ) ) {
+				$map[ $purpose ] = HATNCH_Routing::PURPOSE_HIDDEN;
+				continue;
+			}
 			foreach ( array( $saved[ $purpose ] ?? '', $routes[ $purpose ] ?? '' ) as $role ) {
 				if ( in_array( $role, HATNCH_Routing::PURPOSE_ROLES, true ) ) {
 					$map[ $purpose ] = $role;
@@ -622,7 +628,7 @@ final class HATNCH_Admin {
 			/* translators: 1: contact role, 2: names of the active contacts with that role. */
 			__( '%1$s (%2$s)', 'hatnikotni-chat' ),
 			$role_name,
-			$names ? implode( ', ', $names ) : __( 'no contact has this role', 'hatnikotni-chat' )
+			$names ? implode( ', ', $names ) : __( 'no contact yet, follows the routing method', 'hatnikotni-chat' )
 		);
 	}
 

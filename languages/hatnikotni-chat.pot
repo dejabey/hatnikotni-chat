@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T15:52:41+00:00\n"
+"POT-Creation-Date: 2026-12-30T16:33:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: hatnikotni-chat\n"
@@ -46,7 +46,7 @@ msgstr ""
 
 #: includes/class-hatnch-admin.php:57
 #: includes/class-hatnch-admin.php:142
-#: includes/class-hatnch-admin.php:751
+#: includes/class-hatnch-admin.php:757
 msgid "Contacts"
 msgstr ""
 
@@ -55,10 +55,10 @@ msgid "The WhatsApp button is hidden from visitors because there is no active co
 msgstr ""
 
 #: includes/class-hatnch-admin.php:77
-#: includes/class-hatnch-admin.php:753
-#: includes/class-hatnch-admin.php:761
-#: includes/class-hatnch-admin.php:966
-#: includes/class-hatnch-admin.php:1014
+#: includes/class-hatnch-admin.php:759
+#: includes/class-hatnch-admin.php:767
+#: includes/class-hatnch-admin.php:972
+#: includes/class-hatnch-admin.php:1020
 msgid "Add Contact"
 msgstr ""
 
@@ -154,7 +154,7 @@ msgid "Sales & Partnerships"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:254
-#: includes/class-hatnch-admin.php:673
+#: includes/class-hatnch-admin.php:679
 #: includes/class-hatnch-analytics-admin.php:34
 msgid "You do not have permission to access this page."
 msgstr ""
@@ -172,7 +172,7 @@ msgid "Save Settings"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:306
-#: includes/class-hatnch-admin.php:1016
+#: includes/class-hatnch-admin.php:1022
 msgid "You have unsaved changes."
 msgstr ""
 
@@ -205,7 +205,7 @@ msgid "Button Label"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:329
-#: includes/class-hatnch-admin.php:498
+#: includes/class-hatnch-admin.php:500
 #: includes/class-hatnch-shortcode.php:34
 #: includes/class-hatnch-whatsapp.php:178
 msgid "Contact Us"
@@ -260,7 +260,7 @@ msgid "Greeting title"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:359
-#: includes/class-hatnch-admin.php:494
+#: includes/class-hatnch-admin.php:495
 #: includes/class-hatnch-whatsapp.php:218
 msgid "Got a question?"
 msgstr ""
@@ -270,7 +270,7 @@ msgid "Greeting text"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:363
-#: includes/class-hatnch-admin.php:495
+#: includes/class-hatnch-admin.php:496
 #: includes/class-hatnch-whatsapp.php:221
 msgid "Chat with our team on WhatsApp."
 msgstr ""
@@ -350,354 +350,364 @@ msgid "Who receives each topic"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:423
-msgid "The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact."
+msgid "The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact. If every topic is hidden, the button opens WhatsApp directly."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:435
+#: includes/class-hatnch-admin.php:431
+msgid "Do not show this topic"
+msgstr ""
+
+#: includes/class-hatnch-admin.php:436
 msgid "Support Email"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:439
+#: includes/class-hatnch-admin.php:440
 msgid "Support Page URL"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:441
+#: includes/class-hatnch-admin.php:442
 msgid "Optional. Shown below the topics for complex matters. If both are filled in, only the page is shown."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:455
+#: includes/class-hatnch-admin.php:456
 msgid "Routing failures"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:457
+#: includes/class-hatnch-admin.php:458
 msgid "None recorded."
 msgstr ""
 
 #. translators: 1: number of failures, 2: date and time of the first failure, 3: date and time of the latest failure.
-#: includes/class-hatnch-admin.php:464
+#: includes/class-hatnch-admin.php:465
 #, php-format
 msgid "%1$d recorded since %2$s. Latest: %3$s."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:478
+#: includes/class-hatnch-admin.php:479
 msgid "Counts only, with no visitor data. When Round Robin cannot update its rotation, visitors still reach a contact: the default contact if it is active, otherwise the first active contact."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:489
+#: includes/class-hatnch-admin.php:490
 msgid "Preview"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:492
+#: includes/class-hatnch-admin.php:493
 msgid "Button is off"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:502
+#: includes/class-hatnch-admin.php:497
+#: includes/class-hatnch-whatsapp.php:259
+#: includes/class-hatnch-whatsapp.php:261
+msgid "Start a WhatsApp chat"
+msgstr ""
+
+#: includes/class-hatnch-admin.php:504
 msgid "In WhatsApp"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:503
+#: includes/class-hatnch-admin.php:505
 msgid "No message. The chat opens empty."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:510
-#: includes/class-hatnch-admin.php:1024
-#: includes/class-hatnch-admin.php:1139
+#: includes/class-hatnch-admin.php:512
+#: includes/class-hatnch-admin.php:1030
+#: includes/class-hatnch-admin.php:1145
 #: includes/class-hatnch-analytics-admin.php:131
 msgid "You do not have permission to perform this action."
 msgstr ""
 
 #. translators: 1: contact role, 2: names of the active contacts with that role.
-#: includes/class-hatnch-admin.php:623
+#: includes/class-hatnch-admin.php:629
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:625
-msgid "no contact has this role"
+#: includes/class-hatnch-admin.php:631
+msgid "no contact yet, follows the routing method"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:634
+#: includes/class-hatnch-admin.php:640
 msgid "Rotation lock unavailable"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:635
+#: includes/class-hatnch-admin.php:641
 msgid "Rotation state could not be read"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:636
+#: includes/class-hatnch-admin.php:642
 msgid "Rotation state could not be saved"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:637
+#: includes/class-hatnch-admin.php:643
 msgid "Saved rotation state did not verify"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:638
+#: includes/class-hatnch-admin.php:644
 msgid "No active contact available"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:689
+#: includes/class-hatnch-admin.php:695
 msgid "Contact saved."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:692
+#: includes/class-hatnch-admin.php:698
 msgid "It is now the Default Contact, because it is the only active contact."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:700
+#: includes/class-hatnch-admin.php:706
 msgid "Default Contact updated. Direct routing will use this active contact. Analytics history was not changed."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:714
+#: includes/class-hatnch-admin.php:720
 msgid "Contact deleted. Historical analytics events were retained without contact identification."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:718
+#: includes/class-hatnch-admin.php:724
 msgid "The contact could not be deleted. Analytics data was left intact."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:720
+#: includes/class-hatnch-admin.php:726
 #: includes/class-hatnch-contacts.php:184
 msgid "The contact no longer exists."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:722
+#: includes/class-hatnch-admin.php:728
 msgid "The Default Contact cannot be deactivated. Select another active Default Contact first."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:724
+#: includes/class-hatnch-admin.php:730
 msgid "The contact status could not be updated."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:726
+#: includes/class-hatnch-admin.php:732
 msgid "Choose another active Default Contact before deleting or deactivating this contact."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:728
+#: includes/class-hatnch-admin.php:734
 msgid "The Default Contact could not be changed."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:751
+#: includes/class-hatnch-admin.php:757
 msgid "The people or teams who receive WhatsApp enquiries."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:759
+#: includes/class-hatnch-admin.php:765
 msgid "No contacts yet."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:760
+#: includes/class-hatnch-admin.php:766
 msgid "Add the first WhatsApp number. The button appears on your site once somebody can receive visitors."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:769
+#: includes/class-hatnch-admin.php:775
 msgid "Contact list"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:772
-#: includes/class-hatnch-admin.php:973
+#: includes/class-hatnch-admin.php:778
+#: includes/class-hatnch-admin.php:979
 msgid "Name"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:773
-#: includes/class-hatnch-admin.php:798
+#: includes/class-hatnch-admin.php:779
+#: includes/class-hatnch-admin.php:804
 msgid "Phone"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:774
-#: includes/class-hatnch-admin.php:806
-#: includes/class-hatnch-admin.php:993
+#: includes/class-hatnch-admin.php:780
+#: includes/class-hatnch-admin.php:812
+#: includes/class-hatnch-admin.php:999
 msgid "Role"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:775
-#: includes/class-hatnch-admin.php:813
+#: includes/class-hatnch-admin.php:781
+#: includes/class-hatnch-admin.php:819
 msgid "Status"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:776
+#: includes/class-hatnch-admin.php:782
 msgid "Actions"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:791
+#: includes/class-hatnch-admin.php:797
 msgid "Default"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:803
+#: includes/class-hatnch-admin.php:809
 msgid "Test this number"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:808
-#: includes/class-hatnch-admin.php:995
+#: includes/class-hatnch-admin.php:814
+#: includes/class-hatnch-admin.php:1001
 msgid "Unassigned"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:813
+#: includes/class-hatnch-admin.php:819
 msgid "Active"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:813
+#: includes/class-hatnch-admin.php:819
 msgid "Inactive"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:820
+#: includes/class-hatnch-admin.php:826
 msgid "Inactive contacts keep their analytics history and can be activated again. To deactivate or delete the Default Contact, choose another default first."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:835
+#: includes/class-hatnch-admin.php:841
 msgid "Edit"
 msgstr ""
 
 #. translators: %1$s: contact name.
-#: includes/class-hatnch-admin.php:842
+#: includes/class-hatnch-admin.php:848
 #, php-format
 msgid "Set %1$s as the Default Contact? New Direct-routing interactions will go to %1$s. The previous Default Contact will remain active."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:845
+#: includes/class-hatnch-admin.php:851
 msgid "Permanently delete this contact? This cannot be undone. Historical analytics events will be retained but anonymized for this contact."
 msgstr ""
 
 #. translators: %s: contact name.
-#: includes/class-hatnch-admin.php:851
+#: includes/class-hatnch-admin.php:857
 #, php-format
 msgid "More actions for %s"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:860
+#: includes/class-hatnch-admin.php:866
 msgid "Set as Default"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:867
+#: includes/class-hatnch-admin.php:873
 msgid "Deactivate"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:867
+#: includes/class-hatnch-admin.php:873
 msgid "Activate"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:873
+#: includes/class-hatnch-admin.php:879
 msgid "Delete"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:889
+#: includes/class-hatnch-admin.php:895
 #: includes/class-hatnch-contacts.php:136
 msgid "Contact name is required."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:893
+#: includes/class-hatnch-admin.php:899
 #: includes/class-hatnch-contacts.php:144
 msgid "Contact name must be 100 characters or fewer."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:897
+#: includes/class-hatnch-admin.php:903
 #: includes/class-hatnch-contacts.php:67
 msgid "Start the number with its country code. For example, a Malaysian number 012-345 6789 becomes 60123456789."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:901
+#: includes/class-hatnch-admin.php:907
 #: includes/class-hatnch-contacts.php:75
 msgid "Enter a valid WhatsApp number with its country code: 8 to 15 digits. Spaces, hyphens and + are allowed."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:905
+#: includes/class-hatnch-admin.php:911
 #: includes/class-hatnch-contacts.php:148
 msgid "Contact role must be 100 characters or fewer."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:909
+#: includes/class-hatnch-admin.php:915
 #: includes/class-hatnch-contacts.php:152
 msgid "Contact description must be 255 characters or fewer."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:913
+#: includes/class-hatnch-admin.php:919
 #: includes/class-hatnch-contacts.php:178
 msgid "The contact could not be updated."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:917
+#: includes/class-hatnch-admin.php:923
 #: includes/class-hatnch-contacts.php:208
 msgid "The contact could not be created."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:965
+#: includes/class-hatnch-admin.php:971
 msgid "All contacts"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:966
+#: includes/class-hatnch-admin.php:972
 msgid "Edit Contact"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:966
+#: includes/class-hatnch-admin.php:972
 msgid "Fields marked * are required."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:978
+#: includes/class-hatnch-admin.php:984
 msgid "WhatsApp Number"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:979
+#: includes/class-hatnch-admin.php:985
 msgid "601234567890"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:981
+#: includes/class-hatnch-admin.php:987
 msgid "Include the country code. Spaces, hyphens and + are fine."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:985
+#: includes/class-hatnch-admin.php:991
 msgid "This is the Default Contact, so it stays active."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:987
+#: includes/class-hatnch-admin.php:993
 msgid "Active contact"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:987
+#: includes/class-hatnch-admin.php:993
 msgid "Only active contacts receive visitors."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:991
+#: includes/class-hatnch-admin.php:997
 msgid "Optional"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1000
+#: includes/class-hatnch-admin.php:1006
 msgid "Used when visitors choose a topic: the topic goes to active contacts with this role."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1003
+#: includes/class-hatnch-admin.php:1009
 msgid "Description"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1004
+#: includes/class-hatnch-admin.php:1010
 msgid "Short internal note about this contact."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1008
+#: includes/class-hatnch-admin.php:1014
 msgid "Sort Order"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1010
+#: includes/class-hatnch-admin.php:1016
 msgid "Lower numbers come first in the list and in Round robin."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1014
+#: includes/class-hatnch-admin.php:1020
 msgid "Update Contact"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1015
+#: includes/class-hatnch-admin.php:1021
 msgid "Cancel"
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1083
+#: includes/class-hatnch-admin.php:1089
 msgid "You do not have permission to delete contacts."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1088
-#: includes/class-hatnch-admin.php:1115
-#: includes/class-hatnch-admin.php:1146
+#: includes/class-hatnch-admin.php:1094
+#: includes/class-hatnch-admin.php:1121
+#: includes/class-hatnch-admin.php:1152
 msgid "Security check failed. Reload and try again."
 msgstr ""
 
-#: includes/class-hatnch-admin.php:1110
+#: includes/class-hatnch-admin.php:1116
 msgid "You do not have permission to change the Default Contact."
 msgstr ""
 
@@ -1014,11 +1024,6 @@ msgstr ""
 msgid "Close greeting"
 msgstr ""
 
-#: includes/class-hatnch-whatsapp.php:259
-#: includes/class-hatnch-whatsapp.php:261
-msgid "Start a WhatsApp chat"
-msgstr ""
-
 #: includes/class-hatnch-whatsapp.php:266
 msgid "Privacy and analytics choices"
 msgstr ""
@@ -1043,6 +1048,6 @@ msgstr ""
 msgid "Open Support Page"
 msgstr ""
 
-#: includes/class-hatnch-whatsapp.php:349
+#: includes/class-hatnch-whatsapp.php:367
 msgid "an enquiry"
 msgstr ""

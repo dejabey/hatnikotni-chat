@@ -1,7 +1,9 @@
 ## 0.1.33 — Admin redesign
 
-Admin only: no change to the visitor button, routing, consent, stored settings, database schema, click endpoint or shortcode.
+Mainly admin. For visitors, one new option: topics can be hidden (off by default). Routing, consent, database schema, click endpoint and shortcode are unchanged.
 
+- **Hide a topic.** Each topic under Routing has "Do not show this topic", stored as `hatnch_hidden` in the existing `purpose_roles` setting. Hidden topics are left out of the visitor's list. With every topic hidden, the button links to WhatsApp directly. 0.1.32 ignores the value and shows the topic again, so a rollback is safe. Added after the owner's first 0.1.33 test: a role nobody holds looked like a way to turn a topic off.
+- A role without contacts now reads "no contact yet, follows the routing method".
 - **Navigation.** The same side menu is on every screen: Button, Messages, Routing, Contacts, Analytics, and Extensions only when a module registers a panel. On narrow screens it wraps above the content. The submenu "General" is now "Settings".
 - **Settings.** The old Setup tab is split into Button and Messages. All sections remain one form with one save, so switching sections keeps edits. Sections have their own URL and work with Back, and without JavaScript. New: live preview, dependent fields shown only when used, and a warning before leaving with unsaved changes. New `active_tab` value: `message`.
 - **Default Contact** moved to Routing and lists active contacts only.
@@ -10,7 +12,7 @@ Admin only: no change to the visitor button, routing, consent, stored settings, 
 - **Accessibility.** The accent is `#0b7340` instead of white on `#25d366` (1.98:1). Visible focus, keyboard-operable menus, reduced-motion and forced-colors rules.
 - `hatnch_admin_extension_panels` keeps its signature, but now also runs on the Contacts and Analytics screens to decide whether to show the Extensions link. Callbacks still run only on the settings screen.
 - `hatnikotni-chat-admin-tabs.js` is renamed `hatnikotni-chat-admin.js`. No external libraries or fonts.
-- Malay: 235/235 strings. WordPress.org screenshots 2 to 4 replaced.
+- Malay: 236/236 strings. WordPress.org screenshots 2 to 4 replaced.
 - Floating widget offset settings move to 0.1.34.
 
 ## 0.1.32 — UX fixes before the first WordPress.org upload

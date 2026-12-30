@@ -138,7 +138,8 @@ No. WooCommerce is a future optional integration and is not required by the core
 * The settings show a live preview of the button, greeting and first message, and warn before unsaved changes are lost.
 * The Default Contact setting moved to Routing, beside the routing method that uses it.
 * Analytics shows each contact, device and campaign as a share of all clicks. Deleting records is now behind a separate section.
-* The visitor-facing button, routing, consent and stored settings are unchanged.
+* New: hide enquiry topics you do not use. Existing sites keep showing the same topics.
+* Routing, consent and existing settings are unchanged.
 
 = 0.1.32 =
 * Fix: the button is no longer shown when no contact can receive visitors. Before, it sent them to the home page. Administrators see a notice explaining why the button is hidden. The shortcode follows the same rule.

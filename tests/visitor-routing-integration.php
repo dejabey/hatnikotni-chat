@@ -109,6 +109,22 @@ $hatnch_html = $hatnch_button();
 $hatnch_expect( str_contains( $hatnch_html, 'hatnch_purpose=technical_question' ) && ! str_contains( $hatnch_html, 'hatnch_purpose=business_partnerships' ), 'topics that reach nobody are not offered' );
 $hatnch_set( array( 'default_contact' => (int) $hatnch_first['id'], 'purpose_routing_enabled' => false ) );
 
+// 4b. A hidden topic is not offered, and hiding all of them links the button to WhatsApp.
+$hatnch_all_hidden = array_fill_keys( array_keys( HATNCH_Routing::PURPOSE_ROLES ), HATNCH_Routing::PURPOSE_HIDDEN );
+$hatnch_set( array( 'purpose_routing_enabled' => true, 'purpose_roles' => array_merge( HATNCH_Routing::PURPOSE_ROLES, array( 'technical_question' => HATNCH_Routing::PURPOSE_HIDDEN ) ) ) );
+$hatnch_html = $hatnch_button();
+$hatnch_expect( ! str_contains( $hatnch_html, 'hatnch_purpose=technical_question' ) && 3 === substr_count( $hatnch_html, 'hatnch_purpose=' ), 'only the hidden topic is left out' );
+$hatnch_set( array( 'purpose_roles' => $hatnch_all_hidden ) );
+$hatnch_html = $hatnch_button();
+$hatnch_expect( str_contains( $hatnch_html, 'hatnch_whatsapp_click' ) && ! str_contains( $hatnch_html, 'hatnch-purpose-panel' ), 'with every topic hidden the button links to WhatsApp' );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1', 'default_contact' => (string) $hatnch_first['id'], 'purpose_routing_enabled' => '1', 'purpose_roles' => $hatnch_all_hidden ) );
+$hatnch_expect( $hatnch_all_hidden === HATNCH_Settings::get( 'purpose_roles' ) && 4 === preg_match_all( '/value="hatnch_hidden"\s+selected/', $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) ) ), 'hidden topics are saved and shown as hidden' );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1', 'default_contact' => (string) $hatnch_first['id'] ) );
+$hatnch_expect( $hatnch_all_hidden === HATNCH_Settings::get( 'purpose_roles' ), 'a save without topic fields keeps hidden topics hidden' );
+$hatnch_saved = HATNCH_Settings::all();
+unset( $hatnch_saved['purpose_roles'], $hatnch_saved['purpose_roles_reviewed'] );
+update_option( 'hatnch_settings', $hatnch_saved, false );
+
 // 5. The whole message reaches WhatsApp.
 foreach ( array( 'Produk A & B, harga?', 'Pesanan #123', '1+1 = 50% & "percuma"', "Baris satu\nBaris dua", 'Selamat pagi 👋' ) as $hatnch_message ) {
 	$hatnch_expect( $hatnch_message === $hatnch_text( HATNCH_WhatsApp::build_url( '60123456789', $hatnch_message ) ), 'message survives: ' . wp_json_encode( $hatnch_message ) );
@@ -126,7 +142,7 @@ $hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1'
 $hatnch_expect( $hatnch_all_general === HATNCH_Settings::get( 'purpose_roles' ), 'a deliberate choice is saved' );
 $hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
 $hatnch_expect( 4 === preg_match_all( '/value="general_enquiries"\s+selected/', $hatnch_page ), 'a deliberate choice is still shown afterwards' );
-$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no contact has this role)' ), 'roles show who receives them' );
+$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no contact yet, follows the routing method)' ), 'roles show who receives them' );
 $hatnch_legacy = HATNCH_Settings::all();
 unset( $hatnch_legacy['purpose_roles_reviewed'] );
 update_option( 'hatnch_settings', $hatnch_legacy, false );

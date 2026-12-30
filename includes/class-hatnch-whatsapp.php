@@ -41,8 +41,8 @@ final class HATNCH_WhatsApp {
 		// Only a fixed allow-list is accepted; the request never supplies a destination or role.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public click-through route selector; allow-listed below.
 		$purpose         = isset( $_GET['hatnch_purpose'] ) && is_scalar( $_GET['hatnch_purpose'] ) ? sanitize_key( wp_unslash( $_GET['hatnch_purpose'] ) ) : '';
-		$purpose_ids     = array_keys( self::purpose_definitions() );
-		$purpose_enabled = (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false );
+		$purpose_ids     = array_keys( self::visible_purposes() );
+		$purpose_enabled = self::offers_topics();
 		$routing         = new HATNCH_Routing();
 		$contact         = $purpose_enabled && in_array( $purpose, $purpose_ids, true ) ? $routing->resolve_purpose( $purpose ) : $routing->resolve();
 
@@ -126,7 +126,7 @@ final class HATNCH_WhatsApp {
 			HATNCH_VERSION
 		);
 
-		if ( (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false ) ) {
+		if ( self::offers_topics() ) {
 			wp_enqueue_script(
 				'hatnch-purpose',
 				HATNCH_PLUGIN_URL . 'assets/js/hatnikotni-chat-purpose.js',
@@ -209,7 +209,7 @@ final class HATNCH_WhatsApp {
 		$url                = self::action_url( '', (int) $page_id, $page_type );
 		$privacy_policy_url = get_privacy_policy_url();
 		$show_label         = (bool) HATNCH_Settings::get( 'button_show_label', true );
-		$purpose_enabled    = (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false );
+		$purpose_enabled    = self::offers_topics();
 		$greeting_enabled   = (bool) HATNCH_Settings::get( 'greeting_enabled', false );
 		$greeting_title     = trim( (string) HATNCH_Settings::get( 'greeting_title', '' ) );
 		$greeting_text      = trim( (string) HATNCH_Settings::get( 'greeting_text', '' ) );
@@ -287,7 +287,7 @@ final class HATNCH_WhatsApp {
 			</div>
 			<?php if ( $purpose_enabled ) : ?>
 				<?php
-				$purposes = self::purpose_definitions();
+				$purposes = self::visible_purposes();
 				$purposes = array_intersect_key( $purposes, array_flip( HATNCH_Routing::purposes_with_recipient( array_keys( $purposes ) ) ) );
 				?>
 				<div class="hatnch-purpose-panel" id="hatnch-purpose-panel" role="dialog" aria-modal="false" aria-labelledby="hatnch-purpose-title" hidden>
@@ -344,6 +344,24 @@ final class HATNCH_WhatsApp {
 		return $safe;
 	}
 
+	/**
+	 * Topics offered to visitors: the registry without those the administrator hid.
+	 *
+	 * @return array<string,array{label:string}>
+	 */
+	private static function visible_purposes(): array {
+		$map = HATNCH_Settings::get( 'purpose_roles', array() );
+
+		return array_diff_key( self::purpose_definitions(), is_array( $map ) ? array_intersect( $map, array( HATNCH_Routing::PURPOSE_HIDDEN ) ) : array() );
+	}
+
+	/**
+	 * Whether the button opens the topic list. With every topic hidden it links to WhatsApp.
+	 */
+	private static function offers_topics(): bool {
+		return (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false ) && ( array() !== self::visible_purposes() || array() === self::purpose_definitions() );
+	}
+
 	private static function purpose_label( string $purpose ): string {
 		$definitions = self::purpose_definitions();
 		return isset( $definitions[ $purpose ]['label'] ) ? $definitions[ $purpose ]['label'] : __( 'an enquiry', 'hatnikotni-chat' );
@@ -353,8 +371,8 @@ final class HATNCH_WhatsApp {
 	 * Whether the floating button can currently reach at least one contact.
 	 */
 	public static function has_recipient(): bool {
-		if ( (bool) HATNCH_Settings::get( 'purpose_routing_enabled', false ) ) {
-			return array() !== HATNCH_Routing::purposes_with_recipient( array_keys( self::purpose_definitions() ) );
+		if ( self::offers_topics() ) {
+			return array() !== HATNCH_Routing::purposes_with_recipient( array_keys( self::visible_purposes() ) );
 		}
 
 		return HATNCH_Routing::has_recipient();

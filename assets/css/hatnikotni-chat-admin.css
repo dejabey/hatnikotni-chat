@@ -784,6 +784,16 @@
 	font-size: 13px;
 }
 
+.hatnch-admin .hatnch-preview__cta {
+	background: #0f6b3a;
+	border-radius: 8px;
+	color: #fff;
+	font-weight: 600;
+	margin-top: 8px;
+	padding: 7px 10px;
+	text-align: center;
+}
+
 .hatnch-admin .hatnch-preview__button {
 	align-items: center;
 	display: flex;
