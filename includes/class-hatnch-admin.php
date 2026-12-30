@@ -338,7 +338,7 @@ final class HATNCH_Admin {
 					?>
 					<tr>
 						<th scope="row"><?php echo esc_html__( 'Who receives each topic', 'hatnikotni-chat' ); ?></th>
-						<td><p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. If a role has no active contact, the routing method above chooses the contact.', 'hatnikotni-chat' ); ?></p></td>
+						<td><p class="description"><?php echo esc_html__( 'The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact.', 'hatnikotni-chat' ); ?></p></td>
 					</tr>
 					<?php foreach ( $purpose_names as $purpose_key => $purpose_name ) : ?>
 						<tr>
@@ -508,7 +508,7 @@ final class HATNCH_Admin {
 			/* translators: 1: contact role, 2: names of the active contacts with that role. */
 			__( '%1$s (%2$s)', 'hatnikotni-chat' ),
 			$role_name,
-			$names ? implode( ', ', $names ) : __( 'no active contact', 'hatnikotni-chat' )
+			$names ? implode( ', ', $names ) : __( 'no contact has this role', 'hatnikotni-chat' )
 		);
 	}
 

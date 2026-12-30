@@ -126,7 +126,7 @@ $hatnch_submit( 'save_settings', 'hatnch_save_settings', array( 'enabled' => '1'
 $hatnch_expect( $hatnch_all_general === HATNCH_Settings::get( 'purpose_roles' ), 'a deliberate choice is saved' );
 $hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
 $hatnch_expect( 4 === preg_match_all( '/value="general_enquiries"\s+selected/', $hatnch_page ), 'a deliberate choice is still shown afterwards' );
-$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no active contact)' ), 'roles show who receives them' );
+$hatnch_expect( str_contains( $hatnch_page, 'Business Support (Chong)' ) && str_contains( $hatnch_page, '(no contact has this role)' ), 'roles show who receives them' );
 $hatnch_legacy = HATNCH_Settings::all();
 unset( $hatnch_legacy['purpose_roles_reviewed'] );
 update_option( 'hatnch_settings', $hatnch_legacy, false );

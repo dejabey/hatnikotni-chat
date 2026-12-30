@@ -341,7 +341,7 @@ msgid "Who receives each topic"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:341
-msgid "The active contacts with each role are shown in brackets. If a role has no active contact, the routing method above chooses the contact."
+msgid "The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact."
 msgstr ""
 
 #: includes/class-hatnch-admin.php:359
@@ -394,7 +394,7 @@ msgid "%1$s (%2$s)"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:511
-msgid "no active contact"
+msgid "no contact has this role"
 msgstr ""
 
 #: includes/class-hatnch-admin.php:520
