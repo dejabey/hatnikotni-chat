@@ -12,6 +12,7 @@ From the UX review of 0.1.31 (2026-12-30). Each item has a regression test.
 - The click endpoint, its parameters, all hooks, cookies and the database schema are unchanged. When no contact can be found the endpoint still redirects to the home page (for example from a cached page).
 - **Page caches:** pages cached while the button was hidden stay without it until the cache is cleared.
 - Malay: 238/238 strings.
+- `readme.txt`: Tested up to 7.2, after the staging test on WordPress 7.2.
 - Floating widget offset settings move to 0.1.33.
 
 ## 0.1.31 — Generic message glyph

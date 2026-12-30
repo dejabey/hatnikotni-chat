@@ -124,7 +124,7 @@ plugin_version=$(sed -n '/^ \* Version:/s/^ \* Version: //p' hatnikotni-chat.php
 stable_tag=$(sed -n '/^Stable tag:/s/^Stable tag: //p' readme.txt | head -n 1)
 [ -n "$plugin_version" ] && [ "$stable_tag" = "$plugin_version" ] || fail "Stable tag must match plugin header version ($plugin_version)"
 grep -qx "Contributors: zaryl" readme.txt || fail "readme.txt Contributors line missing"
-grep -q "Tested up to: 7.1" readme.txt || fail "Tested up to header missing or stale"
+grep -q "Tested up to: 7.2" readme.txt || fail "Tested up to header missing or stale"
 grep -q "Domain Path: /languages" hatnikotni-chat.php || fail "Plugin language directory header missing"
 if grep -q "load_plugin_textdomain" hatnikotni-chat.php; then fail "Do not manually load WordPress.org translations on init"; fi
 grep -q "Analytics accepted." includes/class-hatnch-whatsapp.php || fail "English source consent message missing"
