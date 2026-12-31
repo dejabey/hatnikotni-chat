@@ -206,6 +206,7 @@ final class HATNCH_WhatsApp {
 			$classes[] = 'hatnch-hide-mobile';
 		}
 
+		$offsets            = self::offset_style();
 		$url                = self::action_url( '', (int) $page_id, $page_type );
 		$privacy_policy_url = get_privacy_policy_url();
 		$show_label         = (bool) HATNCH_Settings::get( 'button_show_label', true );
@@ -221,7 +222,7 @@ final class HATNCH_WhatsApp {
 			$greeting_text = __( 'Chat with our team on WhatsApp.', 'hatnikotni-chat' );
 		}
 		?>
-		<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>">
+		<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>"<?php echo '' !== $offsets ? ' style="' . esc_attr( $offsets ) . '"' : ''; ?>>
 			<section class="hatnch-privacy-panel" id="hatnch-privacy-panel" hidden aria-labelledby="hatnch-privacy-title">
 				<div class="hatnch-privacy-panel__header">
 					<h2 class="hatnch-privacy-title" id="hatnch-privacy-title"><?php echo esc_html__( 'Optional analytics', 'hatnikotni-chat' ); ?></h2>
@@ -314,6 +315,21 @@ final class HATNCH_WhatsApp {
 			<?php endif; ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * CSS custom properties for the offsets that differ from the stylesheet's defaults.
+	 */
+	private static function offset_style(): string {
+		$style = '';
+		foreach ( HATNCH_Settings::OFFSETS as $key => $limits ) {
+			$value = HATNCH_Settings::sanitize_offset( $key, HATNCH_Settings::get( $key ) );
+			if ( $limits[0] !== $value ) {
+				$style .= '--hatnch-' . str_replace( '_', '-', $key ) . ':' . $value . 'px;';
+			}
+		}
+
+		return $style;
 	}
 
 	/**

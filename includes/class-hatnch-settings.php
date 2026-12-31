@@ -11,6 +11,14 @@ final class HATNCH_Settings {
 
 	private const OPTION_KEY = 'hatnch_settings';
 
+	/** Distance of the floating button from the screen edges, in pixels: default and maximum. */
+	public const OFFSETS = array(
+		'offset_desktop_side'   => array( 20, 200 ),
+		'offset_desktop_bottom' => array( 20, 400 ),
+		'offset_phone_side'     => array( 16, 80 ),
+		'offset_phone_bottom'   => array( 16, 300 ),
+	);
+
 	public static function install_defaults(): void {
 		if ( false !== get_option( self::OPTION_KEY, false ) ) {
 			return;
@@ -44,6 +52,18 @@ final class HATNCH_Settings {
 		}
 
 		return array_key_exists( $key, $settings ) ? $settings[ $key ] : $fallback;
+	}
+
+	/**
+	 * Turn a submitted or stored offset into a safe pixel value. Anything but a number means the default.
+	 *
+	 * @param string $key   One of the OFFSETS keys.
+	 * @param mixed  $value Submitted or stored value.
+	 */
+	public static function sanitize_offset( string $key, mixed $value ): int {
+		list( $fallback, $maximum ) = self::OFFSETS[ $key ];
+
+		return is_numeric( $value ) ? max( 0, min( $maximum, (int) $value ) ) : $fallback;
 	}
 
 	public static function all(): array {

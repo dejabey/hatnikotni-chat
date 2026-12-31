@@ -125,6 +125,16 @@ $hatnch_saved = HATNCH_Settings::all();
 unset( $hatnch_saved['purpose_roles'], $hatnch_saved['purpose_roles_reviewed'] );
 update_option( 'hatnch_settings', $hatnch_saved, false );
 
+// 4c. Offsets: defaults add no markup, values are limited, and an empty field restores the default.
+$hatnch_expect( ! str_contains( $hatnch_button(), '--hatnch-offset' ), 'default offsets add no inline style' );
+$hatnch_offset_form = array( 'enabled' => '1', 'show_desktop' => '1', 'default_contact' => (string) $hatnch_first['id'] );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', $hatnch_offset_form + array( 'offset_desktop_side' => '0', 'offset_desktop_bottom' => '90', 'offset_phone_side' => '9999', 'offset_phone_bottom' => '-5' ) );
+$hatnch_expect( str_contains( $hatnch_button(), 'style="--hatnch-offset-desktop-side:0px;--hatnch-offset-desktop-bottom:90px;--hatnch-offset-phone-side:80px;--hatnch-offset-phone-bottom:0px;"' ), 'saved offsets reach the button within their limits' );
+$hatnch_submit( 'save_settings', 'hatnch_save_settings', $hatnch_offset_form + array( 'offset_desktop_side' => '', 'offset_desktop_bottom' => 'red;}', 'offset_phone_side' => '16' ) );
+$hatnch_expect( ! str_contains( $hatnch_button(), '--hatnch-offset' ), 'empty or invalid offsets restore the defaults' );
+$hatnch_set( array( 'offset_desktop_bottom' => '20px;color:red', 'offset_phone_bottom' => array( 1 ) ) );
+$hatnch_expect( ! str_contains( $hatnch_button(), 'color:red' ), 'a malformed stored offset never reaches the page' );
+
 // 5. The whole message reaches WhatsApp.
 foreach ( array( 'Produk A & B, harga?', 'Pesanan #123', '1+1 = 50% & "percuma"', "Baris satu\nBaris dua", 'Selamat pagi 👋' ) as $hatnch_message ) {
 	$hatnch_expect( $hatnch_message === $hatnch_text( HATNCH_WhatsApp::build_url( '60123456789', $hatnch_message ) ), 'message survives: ' . wp_json_encode( $hatnch_message ) );
@@ -156,7 +166,7 @@ $_GET        = array( 'page' => 'hatnch', 'tab' => 'message' );
 $hatnch_page = $hatnch_capture( array( 'HATNCH_Admin', 'render_general' ) );
 $hatnch_expect( 1 === preg_match( '/id="hatnch-pane-message" data-hatnch-pane="message">/', $hatnch_page ) && 1 === preg_match( '/id="hatnch-pane-setup"[^>]* hidden>/', $hatnch_page ), 'the requested section is open without JavaScript' );
 $hatnch_form = substr( $hatnch_page, (int) strpos( $hatnch_page, 'data-hatnch-settings' ), (int) strpos( $hatnch_page, '</form>' ) - (int) strpos( $hatnch_page, 'data-hatnch-settings' ) );
-foreach ( array( 'enabled', 'default_contact', 'default_message', 'button_label', 'button_show_label', 'button_position', 'show_desktop', 'show_mobile', 'greeting_enabled', 'greeting_title', 'greeting_text', 'greeting_delay', 'routing_method', 'purpose_routing_enabled', 'purpose_roles[technical_question]', 'support_email', 'support_url' ) as $hatnch_name ) {
+foreach ( array( 'enabled', 'default_contact', 'default_message', 'button_label', 'button_show_label', 'button_position', 'show_desktop', 'show_mobile', 'offset_desktop_side', 'offset_desktop_bottom', 'offset_phone_side', 'offset_phone_bottom', 'greeting_enabled', 'greeting_title', 'greeting_text', 'greeting_delay', 'routing_method', 'purpose_routing_enabled', 'purpose_roles[technical_question]', 'support_email', 'support_url' ) as $hatnch_name ) {
 	$hatnch_expect( str_contains( $hatnch_form, 'name="' . $hatnch_name . '"' ), 'settings form submits ' . $hatnch_name );
 }
 $hatnch_expect( substr_count( $hatnch_page, '<div' ) === substr_count( $hatnch_page, '</div>' ), 'settings page div tags are balanced' );

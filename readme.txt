@@ -4,7 +4,7 @@ Tags: whatsapp, chat, contact, routing, analytics
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.1.33
+Stable tag: 0.1.34
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,11 @@ No. WooCommerce is a future optional integration and is not required by the core
 4. WhatsApp interaction analytics.
 
 == Changelog ==
+
+= 0.1.34 =
+* New: set the button's distance from the side and the bottom of the screen, separately for desktop and phones. Useful when a back-to-top button or another widget uses the same corner. Existing sites keep the current position.
+* Fix: with the button at the bottom left, the topic list opened on the right side of the screen. It now opens above the button.
+* Fix: the topic list no longer extends past the top of very short screens, such as a phone held sideways.
 
 = 0.1.33 =
 * Redesigned admin screens: one side menu for Button, Messages, Routing, Contacts and Analytics on every screen. The contact list and settings now fit phone screens.

@@ -336,7 +336,35 @@ final class HATNCH_Admin {
 					<label><input type="radio" name="button_position" value="right" <?php checked( $position, 'right' ); ?>><span><?php echo esc_html__( 'Bottom right', 'hatnikotni-chat' ); ?></span></label>
 				</div>
 			</div>
+			<?php self::render_offsets( $settings ); ?>
 		</section>
+		<?php
+	}
+
+	/** Distance of the floating button from the screen edges. */
+	private static function render_offsets( array $settings ): void {
+		$groups = array(
+			__( 'Desktop', 'hatnikotni-chat' ) => array( 'offset_desktop_side', 'offset_desktop_bottom' ),
+			__( 'Phones', 'hatnikotni-chat' )  => array( 'offset_phone_side', 'offset_phone_bottom' ),
+		);
+		$labels = array( __( 'From the side', 'hatnikotni-chat' ), __( 'From the bottom', 'hatnikotni-chat' ) );
+		?>
+		<div class="hatnch-setting">
+			<p class="hatnch-setting__label"><?php echo esc_html__( 'Distance from the screen edge', 'hatnikotni-chat' ); ?></p>
+			<p class="description" id="hatnch-offset-help"><?php echo esc_html__( 'In pixels. Increase it if the button covers something else, such as a back-to-top button. Leave a field empty to use the default.', 'hatnikotni-chat' ); ?></p>
+			<div class="hatnch-offsets">
+				<?php foreach ( $groups as $group => $keys ) : ?>
+					<fieldset class="hatnch-offsets__group" aria-describedby="hatnch-offset-help">
+						<legend><?php echo esc_html( $group ); ?></legend>
+						<?php foreach ( $keys as $index => $key ) : ?>
+							<?php list( $fallback, $maximum ) = HATNCH_Settings::OFFSETS[ $key ]; ?>
+							<label for="hatnch-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $labels[ $index ] ); ?></label>
+							<input id="hatnch-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" type="number" min="0" max="<?php echo esc_attr( (string) $maximum ); ?>" step="1" placeholder="<?php echo esc_attr( (string) $fallback ); ?>" value="<?php echo esc_attr( (string) HATNCH_Settings::sanitize_offset( $key, $settings[ $key ] ?? null ) ); ?>">
+						<?php endforeach; ?>
+					</fieldset>
+				<?php endforeach; ?>
+			</div>
+		</div>
 		<?php
 	}
 
@@ -542,6 +570,10 @@ final class HATNCH_Admin {
 			'support_email'           => isset( $_POST['support_email'] ) ? sanitize_email( wp_unslash( $_POST['support_email'] ) ) : '',
 			'support_url'             => isset( $_POST['support_url'] ) ? esc_url_raw( wp_unslash( $_POST['support_url'] ), array( 'http', 'https' ) ) : '',
 		);
+
+		foreach ( array_keys( HATNCH_Settings::OFFSETS ) as $offset ) {
+			$settings[ $offset ] = HATNCH_Settings::sanitize_offset( $offset, isset( $_POST[ $offset ] ) ? sanitize_text_field( wp_unslash( $_POST[ $offset ] ) ) : null );
+		}
 
 		$allowed_roles = array( 'general_enquiries', 'business_support', 'partnerships', HATNCH_Routing::PURPOSE_HIDDEN );
 		$posted_routes = isset( $_POST['purpose_roles'] ) && is_array( $_POST['purpose_roles'] )

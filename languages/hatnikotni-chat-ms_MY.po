@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Hatnikotni Chat 0.1.33\n"
+"Project-Id-Version: Hatnikotni Chat 0.1.34\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hatnikotni-chat\n"
-"POT-Creation-Date: 2026-12-30T16:33:07+00:00\n"
+"POT-Creation-Date: 2026-12-31T05:07:57+00:00\n"
 "PO-Revision-Date: 2026-11-19T02:47:44+00:00\n"
 "Last-Translator: \n"
 "Language-Team: Malay\n"
@@ -41,7 +41,7 @@ msgid "Settings"
 msgstr "Tetapan"
 
 #: includes/class-hatnch-admin.php:57 includes/class-hatnch-admin.php:142
-#: includes/class-hatnch-admin.php:757
+#: includes/class-hatnch-admin.php:789
 msgid "Contacts"
 msgstr "Kenalan"
 
@@ -49,9 +49,9 @@ msgstr "Kenalan"
 msgid "The WhatsApp button is hidden from visitors because there is no active contact to receive them."
 msgstr "Butang WhatsApp disembunyikan daripada pelawat kerana tiada kenalan aktif untuk menerima mereka."
 
-#: includes/class-hatnch-admin.php:77 includes/class-hatnch-admin.php:759
-#: includes/class-hatnch-admin.php:767 includes/class-hatnch-admin.php:972
-#: includes/class-hatnch-admin.php:1020
+#: includes/class-hatnch-admin.php:77 includes/class-hatnch-admin.php:791
+#: includes/class-hatnch-admin.php:799 includes/class-hatnch-admin.php:1004
+#: includes/class-hatnch-admin.php:1052
 msgid "Add Contact"
 msgstr "Tambah kenalan"
 
@@ -75,11 +75,11 @@ msgstr "Sambungan"
 msgid "Button"
 msgstr "Butang"
 
-#: includes/class-hatnch-admin.php:130 includes/class-hatnch-admin.php:345
+#: includes/class-hatnch-admin.php:130 includes/class-hatnch-admin.php:373
 msgid "Messages"
 msgstr "Mesej"
 
-#: includes/class-hatnch-admin.php:135 includes/class-hatnch-admin.php:395
+#: includes/class-hatnch-admin.php:135 includes/class-hatnch-admin.php:423
 msgid "Routing"
 msgstr "Penghalaan"
 
@@ -126,8 +126,8 @@ msgstr "(dibuka dalam tab baharu)"
 msgid "Hatnikotni Chat workspace"
 msgstr "Ruang kerja Hatnikotni Chat"
 
-#: includes/class-hatnch-admin.php:217 includes/class-hatnch-admin.php:385
-#: includes/class-hatnch-whatsapp.php:327
+#: includes/class-hatnch-admin.php:217 includes/class-hatnch-admin.php:413
+#: includes/class-hatnch-whatsapp.php:343
 msgid "General Enquiries"
 msgstr "Pertanyaan Umum"
 
@@ -135,12 +135,12 @@ msgstr "Pertanyaan Umum"
 msgid "Business Support"
 msgstr "Sokongan Perniagaan"
 
-#: includes/class-hatnch-admin.php:219 includes/class-hatnch-admin.php:387
-#: includes/class-hatnch-whatsapp.php:329
+#: includes/class-hatnch-admin.php:219 includes/class-hatnch-admin.php:415
+#: includes/class-hatnch-whatsapp.php:345
 msgid "Sales & Partnerships"
 msgstr "Jualan & Kerjasama"
 
-#: includes/class-hatnch-admin.php:254 includes/class-hatnch-admin.php:679
+#: includes/class-hatnch-admin.php:254 includes/class-hatnch-admin.php:711
 #: includes/class-hatnch-analytics-admin.php:34
 msgid "You do not have permission to access this page."
 msgstr "Anda tidak mempunyai kebenaran untuk mengakses halaman ini."
@@ -157,7 +157,7 @@ msgstr "Modul pilihan boleh menambah ciri khusus laman tanpa mengubah plugin ter
 msgid "Save Settings"
 msgstr "Simpan tetapan"
 
-#: includes/class-hatnch-admin.php:306 includes/class-hatnch-admin.php:1022
+#: includes/class-hatnch-admin.php:306 includes/class-hatnch-admin.php:1054
 msgid "You have unsaved changes."
 msgstr "Ada perubahan yang belum disimpan."
 
@@ -189,7 +189,7 @@ msgstr "Penampilan"
 msgid "Button Label"
 msgstr "Label butang"
 
-#: includes/class-hatnch-admin.php:329 includes/class-hatnch-admin.php:500
+#: includes/class-hatnch-admin.php:329 includes/class-hatnch-admin.php:528
 #: includes/class-hatnch-shortcode.php:34
 #: includes/class-hatnch-whatsapp.php:178
 msgid "Contact Us"
@@ -215,462 +215,487 @@ msgstr "Bawah kiri"
 msgid "Bottom right"
 msgstr "Bawah kanan"
 
-#: includes/class-hatnch-admin.php:345
+#: includes/class-hatnch-admin.php:347
+#: includes/class-hatnch-analytics-admin.php:236
+msgid "Desktop"
+msgstr "Komputer"
+
+#: includes/class-hatnch-admin.php:348
+msgid "Phones"
+msgstr "Telefon"
+
+#: includes/class-hatnch-admin.php:350
+msgid "From the side"
+msgstr "Dari tepi"
+
+#: includes/class-hatnch-admin.php:350
+msgid "From the bottom"
+msgstr "Dari bawah"
+
+#: includes/class-hatnch-admin.php:353
+msgid "Distance from the screen edge"
+msgstr "Jarak dari tepi skrin"
+
+#: includes/class-hatnch-admin.php:354
+msgid "In pixels. Increase it if the button covers something else, such as a back-to-top button. Leave a field empty to use the default."
+msgstr "Dalam piksel. Tambah jarak jika butang menutupi elemen lain, seperti butang kembali ke atas. Biarkan medan kosong untuk menggunakan nilai lalai."
+
+#: includes/class-hatnch-admin.php:373
 msgid "Prepare the first message, and optionally greet visitors before they click."
 msgstr "Sediakan mesej pertama, dan sapa pelawat sebelum mereka klik jika mahu."
 
-#: includes/class-hatnch-admin.php:349
+#: includes/class-hatnch-admin.php:377
 msgid "Default Message"
 msgstr "Mesej lalai"
 
-#: includes/class-hatnch-admin.php:350
+#: includes/class-hatnch-admin.php:378
 msgid "Example: Hello, I would like to ask about your services."
 msgstr "Contoh: Helo, saya ingin bertanya tentang perkhidmatan anda."
 
-#: includes/class-hatnch-admin.php:351
+#: includes/class-hatnch-admin.php:379
 msgid "Appears in the visitor’s WhatsApp, ready to send. They can edit it first."
 msgstr "Muncul dalam WhatsApp pelawat, sedia untuk dihantar. Pelawat boleh mengubahnya dahulu."
 
-#: includes/class-hatnch-admin.php:355
+#: includes/class-hatnch-admin.php:383
 msgid "Greeting card"
 msgstr "Kad sapaan"
 
-#: includes/class-hatnch-admin.php:355
+#: includes/class-hatnch-admin.php:383
 msgid "A small card above the button. It appears once per browser session, and visitors can close it."
 msgstr "Kad kecil di atas butang. Kad ini muncul sekali bagi setiap sesi pelayar, dan pelawat boleh menutupnya."
 
-#: includes/class-hatnch-admin.php:358
+#: includes/class-hatnch-admin.php:386
 msgid "Greeting title"
 msgstr "Tajuk sapaan"
 
-#: includes/class-hatnch-admin.php:359 includes/class-hatnch-admin.php:495
-#: includes/class-hatnch-whatsapp.php:218
+#: includes/class-hatnch-admin.php:387 includes/class-hatnch-admin.php:523
+#: includes/class-hatnch-whatsapp.php:219
 msgid "Got a question?"
 msgstr "Ada soalan?"
 
-#: includes/class-hatnch-admin.php:362
+#: includes/class-hatnch-admin.php:390
 msgid "Greeting text"
 msgstr "Teks sapaan"
 
-#: includes/class-hatnch-admin.php:363 includes/class-hatnch-admin.php:496
-#: includes/class-hatnch-whatsapp.php:221
+#: includes/class-hatnch-admin.php:391 includes/class-hatnch-admin.php:524
+#: includes/class-hatnch-whatsapp.php:222
 msgid "Chat with our team on WhatsApp."
 msgstr "Sembang dengan pasukan kami di WhatsApp."
 
-#: includes/class-hatnch-admin.php:364
+#: includes/class-hatnch-admin.php:392
 msgid "Leave empty to use the translated default. Only state reply times you can keep."
 msgstr "Biarkan kosong untuk guna teks lalai yang diterjemah. Nyatakan masa balasan hanya jika anda boleh menepatinya."
 
-#: includes/class-hatnch-admin.php:367
+#: includes/class-hatnch-admin.php:395
 msgid "Greeting delay (seconds)"
 msgstr "Tempoh tunda sapaan (saat)"
 
-#: includes/class-hatnch-admin.php:380
+#: includes/class-hatnch-admin.php:408
 msgid "Direct"
 msgstr "Terus"
 
-#: includes/class-hatnch-admin.php:380
+#: includes/class-hatnch-admin.php:408
 msgid "Every visitor goes to the Default Contact."
 msgstr "Setiap pelawat pergi ke kenalan lalai."
 
-#: includes/class-hatnch-admin.php:381
+#: includes/class-hatnch-admin.php:409
 msgid "Round robin"
 msgstr "Giliran bergilir"
 
-#: includes/class-hatnch-admin.php:381
+#: includes/class-hatnch-admin.php:409
 msgid "Active contacts take turns, in list order."
 msgstr "Kenalan aktif bergilir-gilir mengikut susunan senarai."
 
-#: includes/class-hatnch-admin.php:382
+#: includes/class-hatnch-admin.php:410
 msgid "Random"
 msgstr "Rawak"
 
-#: includes/class-hatnch-admin.php:382
+#: includes/class-hatnch-admin.php:410
 msgid "Each click goes to a randomly chosen active contact."
 msgstr "Setiap klik pergi ke kenalan aktif yang dipilih secara rawak."
 
-#: includes/class-hatnch-admin.php:386 includes/class-hatnch-whatsapp.php:328
+#: includes/class-hatnch-admin.php:414 includes/class-hatnch-whatsapp.php:344
 msgid "Customer Support"
 msgstr "Khidmat Pelanggan"
 
-#: includes/class-hatnch-admin.php:388 includes/class-hatnch-whatsapp.php:330
+#: includes/class-hatnch-admin.php:416 includes/class-hatnch-whatsapp.php:346
 msgid "Technical Support"
 msgstr "Sokongan Teknikal"
 
-#: includes/class-hatnch-admin.php:395
+#: includes/class-hatnch-admin.php:423
 msgid "Decide who receives each visitor."
 msgstr "Tentukan siapa yang menerima setiap pelawat."
 
-#: includes/class-hatnch-admin.php:399
+#: includes/class-hatnch-admin.php:427
 msgid "Routing Method"
 msgstr "Kaedah penghalaan"
 
-#: includes/class-hatnch-admin.php:407
+#: includes/class-hatnch-admin.php:435
 msgid "Default Contact"
 msgstr "Kenalan lalai"
 
-#: includes/class-hatnch-admin.php:409
+#: includes/class-hatnch-admin.php:437
 msgid "— Select —"
 msgstr "— Pilih —"
 
-#: includes/class-hatnch-admin.php:416
+#: includes/class-hatnch-admin.php:444
 msgid "Receives every visitor with Direct routing, and steps in if Round robin cannot rotate."
 msgstr "Menerima setiap pelawat dalam kaedah Terus, dan mengambil alih jika giliran tidak dapat dikemas kini."
 
-#: includes/class-hatnch-admin.php:420
+#: includes/class-hatnch-admin.php:448
 msgid "Let visitors choose a topic"
 msgstr "Benarkan pelawat memilih topik"
 
-#: includes/class-hatnch-admin.php:420
+#: includes/class-hatnch-admin.php:448
 msgid "The button opens a short list of topics, and each topic goes to the contacts with the matching role."
 msgstr "Butang membuka senarai topik yang ringkas, dan setiap topik pergi kepada kenalan dengan peranan yang sepadan."
 
-#: includes/class-hatnch-admin.php:422
+#: includes/class-hatnch-admin.php:450
 msgid "Who receives each topic"
 msgstr "Penerima bagi setiap topik"
 
-#: includes/class-hatnch-admin.php:423
+#: includes/class-hatnch-admin.php:451
 msgid "The active contacts with each role are shown in brackets. To give a contact a role, edit the contact under Contacts. If no active contact has the role, the routing method above chooses the contact. If every topic is hidden, the button opens WhatsApp directly."
 msgstr "Kenalan aktif bagi setiap peranan ditunjukkan dalam kurungan. Untuk memberi peranan kepada kenalan, edit kenalan itu di bahagian Kenalan. Jika tiada kenalan aktif mempunyai peranan itu, kaedah penghalaan di atas akan memilih kenalan. Jika semua topik disembunyikan, butang membuka WhatsApp secara terus."
 
-#: includes/class-hatnch-admin.php:431
+#: includes/class-hatnch-admin.php:459
 msgid "Do not show this topic"
 msgstr "Jangan paparkan topik ini"
 
-#: includes/class-hatnch-admin.php:436
+#: includes/class-hatnch-admin.php:464
 msgid "Support Email"
 msgstr "E-mel Sokongan"
 
-#: includes/class-hatnch-admin.php:440
+#: includes/class-hatnch-admin.php:468
 msgid "Support Page URL"
 msgstr "URL Halaman Sokongan"
 
-#: includes/class-hatnch-admin.php:442
+#: includes/class-hatnch-admin.php:470
 msgid "Optional. Shown below the topics for complex matters. If both are filled in, only the page is shown."
 msgstr "Pilihan. Dipaparkan di bawah topik untuk urusan yang rumit. Jika kedua-duanya diisi, hanya halaman dipaparkan."
 
-#: includes/class-hatnch-admin.php:456
+#: includes/class-hatnch-admin.php:484
 msgid "Routing failures"
 msgstr "Kegagalan penghalaan"
 
-#: includes/class-hatnch-admin.php:458
+#: includes/class-hatnch-admin.php:486
 msgid "None recorded."
 msgstr "Tiada direkodkan."
 
 #. translators: 1: number of failures, 2: date and time of the first failure, 3: date and time of the latest failure.
-#: includes/class-hatnch-admin.php:465
+#: includes/class-hatnch-admin.php:493
 #, php-format
 msgid "%1$d recorded since %2$s. Latest: %3$s."
 msgstr "%1$d direkodkan sejak %2$s. Terkini: %3$s."
 
-#: includes/class-hatnch-admin.php:479
+#: includes/class-hatnch-admin.php:507
 msgid "Counts only, with no visitor data. When Round Robin cannot update its rotation, visitors still reach a contact: the default contact if it is active, otherwise the first active contact."
 msgstr "Kiraan sahaja, tanpa data pelawat. Apabila Round Robin tidak dapat mengemas kini giliran, pelawat masih dihubungkan dengan kenalan: kenalan lalai jika aktif, jika tidak kenalan aktif yang pertama."
 
-#: includes/class-hatnch-admin.php:490
+#: includes/class-hatnch-admin.php:518
 msgid "Preview"
 msgstr "Pratonton"
 
-#: includes/class-hatnch-admin.php:493
+#: includes/class-hatnch-admin.php:521
 msgid "Button is off"
 msgstr "Butang dimatikan"
 
-#: includes/class-hatnch-admin.php:497 includes/class-hatnch-whatsapp.php:259
-#: includes/class-hatnch-whatsapp.php:261
+#: includes/class-hatnch-admin.php:525 includes/class-hatnch-whatsapp.php:260
+#: includes/class-hatnch-whatsapp.php:262
 msgid "Start a WhatsApp chat"
 msgstr "Mula sembang di WhatsApp"
 
-#: includes/class-hatnch-admin.php:504
+#: includes/class-hatnch-admin.php:532
 msgid "In WhatsApp"
 msgstr "Dalam WhatsApp"
 
-#: includes/class-hatnch-admin.php:505
+#: includes/class-hatnch-admin.php:533
 msgid "No message. The chat opens empty."
 msgstr "Tiada mesej. Ruang chat dibuka kosong."
 
-#: includes/class-hatnch-admin.php:512 includes/class-hatnch-admin.php:1030
-#: includes/class-hatnch-admin.php:1145
+#: includes/class-hatnch-admin.php:540 includes/class-hatnch-admin.php:1062
+#: includes/class-hatnch-admin.php:1177
 #: includes/class-hatnch-analytics-admin.php:131
 msgid "You do not have permission to perform this action."
 msgstr "Anda tidak mempunyai kebenaran untuk melakukan tindakan ini."
 
 #. translators: 1: contact role, 2: names of the active contacts with that role.
-#: includes/class-hatnch-admin.php:629
+#: includes/class-hatnch-admin.php:661
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: includes/class-hatnch-admin.php:631
+#: includes/class-hatnch-admin.php:663
 msgid "no contact yet, follows the routing method"
 msgstr "belum ada kenalan, ikut kaedah penghalaan"
 
-#: includes/class-hatnch-admin.php:640
+#: includes/class-hatnch-admin.php:672
 msgid "Rotation lock unavailable"
 msgstr "Kunci giliran tidak tersedia"
 
-#: includes/class-hatnch-admin.php:641
+#: includes/class-hatnch-admin.php:673
 msgid "Rotation state could not be read"
 msgstr "Keadaan giliran tidak dapat dibaca"
 
-#: includes/class-hatnch-admin.php:642
+#: includes/class-hatnch-admin.php:674
 msgid "Rotation state could not be saved"
 msgstr "Keadaan giliran tidak dapat disimpan"
 
-#: includes/class-hatnch-admin.php:643
+#: includes/class-hatnch-admin.php:675
 msgid "Saved rotation state did not verify"
 msgstr "Keadaan giliran yang disimpan gagal disahkan"
 
-#: includes/class-hatnch-admin.php:644
+#: includes/class-hatnch-admin.php:676
 msgid "No active contact available"
 msgstr "Tiada kenalan aktif tersedia"
 
-#: includes/class-hatnch-admin.php:695
+#: includes/class-hatnch-admin.php:727
 msgid "Contact saved."
 msgstr "Kenalan disimpan."
 
-#: includes/class-hatnch-admin.php:698
+#: includes/class-hatnch-admin.php:730
 msgid "It is now the Default Contact, because it is the only active contact."
 msgstr "Kenalan ini kini menjadi kenalan lalai kerana ia satu-satunya kenalan aktif."
 
-#: includes/class-hatnch-admin.php:706
+#: includes/class-hatnch-admin.php:738
 msgid "Default Contact updated. Direct routing will use this active contact. Analytics history was not changed."
 msgstr "Kenalan lalai dikemas kini. Penghalaan Terus akan menggunakan kenalan aktif ini. Sejarah analitik tidak diubah."
 
-#: includes/class-hatnch-admin.php:720
+#: includes/class-hatnch-admin.php:752
 msgid "Contact deleted. Historical analytics events were retained without contact identification."
 msgstr "Kenalan dipadam. Peristiwa analitik lama dikekalkan tanpa pengenalan kenalan."
 
-#: includes/class-hatnch-admin.php:724
+#: includes/class-hatnch-admin.php:756
 msgid "The contact could not be deleted. Analytics data was left intact."
 msgstr "Kenalan tidak dapat dipadam. Data analitik tidak diubah."
 
-#: includes/class-hatnch-admin.php:726 includes/class-hatnch-contacts.php:184
+#: includes/class-hatnch-admin.php:758 includes/class-hatnch-contacts.php:184
 msgid "The contact no longer exists."
 msgstr "Kenalan ini tidak lagi wujud."
 
-#: includes/class-hatnch-admin.php:728
+#: includes/class-hatnch-admin.php:760
 msgid "The Default Contact cannot be deactivated. Select another active Default Contact first."
 msgstr "Kenalan lalai tidak boleh dinyahaktifkan. Pilih kenalan lalai aktif yang lain terlebih dahulu."
 
-#: includes/class-hatnch-admin.php:730
+#: includes/class-hatnch-admin.php:762
 msgid "The contact status could not be updated."
 msgstr "Status kenalan tidak dapat dikemas kini."
 
-#: includes/class-hatnch-admin.php:732
+#: includes/class-hatnch-admin.php:764
 msgid "Choose another active Default Contact before deleting or deactivating this contact."
 msgstr "Pilih kenalan lalai aktif yang lain sebelum memadam atau menyahaktifkan kenalan ini."
 
-#: includes/class-hatnch-admin.php:734
+#: includes/class-hatnch-admin.php:766
 msgid "The Default Contact could not be changed."
 msgstr "Kenalan lalai tidak dapat ditukar."
 
-#: includes/class-hatnch-admin.php:757
+#: includes/class-hatnch-admin.php:789
 msgid "The people or teams who receive WhatsApp enquiries."
 msgstr "Individu atau pasukan yang menerima pertanyaan WhatsApp."
 
-#: includes/class-hatnch-admin.php:765
+#: includes/class-hatnch-admin.php:797
 msgid "No contacts yet."
 msgstr "Belum ada kenalan."
 
-#: includes/class-hatnch-admin.php:766
+#: includes/class-hatnch-admin.php:798
 msgid "Add the first WhatsApp number. The button appears on your site once somebody can receive visitors."
 msgstr "Tambah nombor WhatsApp pertama. Butang akan muncul di laman anda apabila ada kenalan yang boleh menerima pelawat."
 
-#: includes/class-hatnch-admin.php:775
+#: includes/class-hatnch-admin.php:807
 msgid "Contact list"
 msgstr "Senarai kenalan"
 
-#: includes/class-hatnch-admin.php:778 includes/class-hatnch-admin.php:979
+#: includes/class-hatnch-admin.php:810 includes/class-hatnch-admin.php:1011
 msgid "Name"
 msgstr "Nama"
 
-#: includes/class-hatnch-admin.php:779 includes/class-hatnch-admin.php:804
+#: includes/class-hatnch-admin.php:811 includes/class-hatnch-admin.php:836
 msgid "Phone"
 msgstr "Telefon"
 
-#: includes/class-hatnch-admin.php:780 includes/class-hatnch-admin.php:812
-#: includes/class-hatnch-admin.php:999
+#: includes/class-hatnch-admin.php:812 includes/class-hatnch-admin.php:844
+#: includes/class-hatnch-admin.php:1031
 msgid "Role"
 msgstr "Peranan"
 
-#: includes/class-hatnch-admin.php:781 includes/class-hatnch-admin.php:819
+#: includes/class-hatnch-admin.php:813 includes/class-hatnch-admin.php:851
 msgid "Status"
 msgstr "Status"
 
-#: includes/class-hatnch-admin.php:782
+#: includes/class-hatnch-admin.php:814
 msgid "Actions"
 msgstr "Tindakan"
 
-#: includes/class-hatnch-admin.php:797
+#: includes/class-hatnch-admin.php:829
 msgid "Default"
 msgstr "Lalai"
 
-#: includes/class-hatnch-admin.php:809
+#: includes/class-hatnch-admin.php:841
 msgid "Test this number"
 msgstr "Uji nombor ini"
 
-#: includes/class-hatnch-admin.php:814 includes/class-hatnch-admin.php:1001
+#: includes/class-hatnch-admin.php:846 includes/class-hatnch-admin.php:1033
 msgid "Unassigned"
 msgstr "Belum ditetapkan"
 
-#: includes/class-hatnch-admin.php:819
+#: includes/class-hatnch-admin.php:851
 msgid "Active"
 msgstr "Aktif"
 
-#: includes/class-hatnch-admin.php:819
+#: includes/class-hatnch-admin.php:851
 msgid "Inactive"
 msgstr "Tidak aktif"
 
-#: includes/class-hatnch-admin.php:826
+#: includes/class-hatnch-admin.php:858
 msgid "Inactive contacts keep their analytics history and can be activated again. To deactivate or delete the Default Contact, choose another default first."
 msgstr "Kenalan tidak aktif mengekalkan sejarah analitik dan boleh diaktifkan semula. Untuk menyahaktifkan atau memadam kenalan lalai, pilih kenalan lalai lain dahulu."
 
-#: includes/class-hatnch-admin.php:841
+#: includes/class-hatnch-admin.php:873
 msgid "Edit"
 msgstr "Edit"
 
 #. translators: %1$s: contact name.
-#: includes/class-hatnch-admin.php:848
+#: includes/class-hatnch-admin.php:880
 #, php-format
 msgid "Set %1$s as the Default Contact? New Direct-routing interactions will go to %1$s. The previous Default Contact will remain active."
 msgstr "Jadikan %1$s kenalan lalai? Interaksi baharu melalui penghalaan Terus akan dihantar kepada %1$s. Kenalan lalai sebelum ini akan kekal aktif."
 
-#: includes/class-hatnch-admin.php:851
+#: includes/class-hatnch-admin.php:883
 msgid "Permanently delete this contact? This cannot be undone. Historical analytics events will be retained but anonymized for this contact."
 msgstr "Padam kenalan ini secara kekal? Tindakan ini tidak boleh dibatalkan. Peristiwa analitik lama akan dikekalkan tetapi dinyahnamakan bagi kenalan ini."
 
 #. translators: %s: contact name.
-#: includes/class-hatnch-admin.php:857
+#: includes/class-hatnch-admin.php:889
 #, php-format
 msgid "More actions for %s"
 msgstr "Tindakan lain untuk %s"
 
-#: includes/class-hatnch-admin.php:866
+#: includes/class-hatnch-admin.php:898
 msgid "Set as Default"
 msgstr "Jadikan lalai"
 
-#: includes/class-hatnch-admin.php:873
+#: includes/class-hatnch-admin.php:905
 msgid "Deactivate"
 msgstr "Nyahaktifkan"
 
-#: includes/class-hatnch-admin.php:873
+#: includes/class-hatnch-admin.php:905
 msgid "Activate"
 msgstr "Aktifkan"
 
-#: includes/class-hatnch-admin.php:879
+#: includes/class-hatnch-admin.php:911
 msgid "Delete"
 msgstr "Padam"
 
-#: includes/class-hatnch-admin.php:895 includes/class-hatnch-contacts.php:136
+#: includes/class-hatnch-admin.php:927 includes/class-hatnch-contacts.php:136
 msgid "Contact name is required."
 msgstr "Nama kenalan diperlukan."
 
-#: includes/class-hatnch-admin.php:899 includes/class-hatnch-contacts.php:144
+#: includes/class-hatnch-admin.php:931 includes/class-hatnch-contacts.php:144
 msgid "Contact name must be 100 characters or fewer."
 msgstr "Nama kenalan mestilah tidak melebihi 100 aksara."
 
-#: includes/class-hatnch-admin.php:903 includes/class-hatnch-contacts.php:67
+#: includes/class-hatnch-admin.php:935 includes/class-hatnch-contacts.php:67
 msgid "Start the number with its country code. For example, a Malaysian number 012-345 6789 becomes 60123456789."
 msgstr "Mulakan nombor dengan kod negara. Contohnya, nombor Malaysia 012-345 6789 menjadi 60123456789."
 
-#: includes/class-hatnch-admin.php:907 includes/class-hatnch-contacts.php:75
+#: includes/class-hatnch-admin.php:939 includes/class-hatnch-contacts.php:75
 msgid "Enter a valid WhatsApp number with its country code: 8 to 15 digits. Spaces, hyphens and + are allowed."
 msgstr "Masukkan nombor WhatsApp yang sah bersama kod negara: 8 hingga 15 digit. Ruang, sengkang dan + dibenarkan."
 
-#: includes/class-hatnch-admin.php:911 includes/class-hatnch-contacts.php:148
+#: includes/class-hatnch-admin.php:943 includes/class-hatnch-contacts.php:148
 msgid "Contact role must be 100 characters or fewer."
 msgstr "Peranan kenalan mestilah tidak melebihi 100 aksara."
 
-#: includes/class-hatnch-admin.php:915 includes/class-hatnch-contacts.php:152
+#: includes/class-hatnch-admin.php:947 includes/class-hatnch-contacts.php:152
 msgid "Contact description must be 255 characters or fewer."
 msgstr "Keterangan kenalan mestilah tidak melebihi 255 aksara."
 
-#: includes/class-hatnch-admin.php:919 includes/class-hatnch-contacts.php:178
+#: includes/class-hatnch-admin.php:951 includes/class-hatnch-contacts.php:178
 msgid "The contact could not be updated."
 msgstr "Kenalan tidak dapat dikemas kini."
 
-#: includes/class-hatnch-admin.php:923 includes/class-hatnch-contacts.php:208
+#: includes/class-hatnch-admin.php:955 includes/class-hatnch-contacts.php:208
 msgid "The contact could not be created."
 msgstr "Kenalan tidak dapat dibuat."
 
-#: includes/class-hatnch-admin.php:971
+#: includes/class-hatnch-admin.php:1003
 msgid "All contacts"
 msgstr "Semua kenalan"
 
-#: includes/class-hatnch-admin.php:972
+#: includes/class-hatnch-admin.php:1004
 msgid "Edit Contact"
 msgstr "Edit kenalan"
 
-#: includes/class-hatnch-admin.php:972
+#: includes/class-hatnch-admin.php:1004
 msgid "Fields marked * are required."
 msgstr "Medan bertanda * wajib diisi."
 
-#: includes/class-hatnch-admin.php:984
+#: includes/class-hatnch-admin.php:1016
 msgid "WhatsApp Number"
 msgstr "Nombor WhatsApp"
 
-#: includes/class-hatnch-admin.php:985
+#: includes/class-hatnch-admin.php:1017
 msgid "601234567890"
 msgstr "601234567890"
 
-#: includes/class-hatnch-admin.php:987
+#: includes/class-hatnch-admin.php:1019
 msgid "Include the country code. Spaces, hyphens and + are fine."
 msgstr "Sertakan kod negara. Ruang, sengkang dan + dibenarkan."
 
-#: includes/class-hatnch-admin.php:991
+#: includes/class-hatnch-admin.php:1023
 msgid "This is the Default Contact, so it stays active."
 msgstr "Ini kenalan lalai, jadi ia kekal aktif."
 
-#: includes/class-hatnch-admin.php:993
+#: includes/class-hatnch-admin.php:1025
 msgid "Active contact"
 msgstr "Kenalan aktif"
 
-#: includes/class-hatnch-admin.php:993
+#: includes/class-hatnch-admin.php:1025
 msgid "Only active contacts receive visitors."
 msgstr "Hanya kenalan aktif menerima pelawat."
 
-#: includes/class-hatnch-admin.php:997
+#: includes/class-hatnch-admin.php:1029
 msgid "Optional"
 msgstr "Pilihan"
 
-#: includes/class-hatnch-admin.php:1006
+#: includes/class-hatnch-admin.php:1038
 msgid "Used when visitors choose a topic: the topic goes to active contacts with this role."
 msgstr "Digunakan apabila pelawat memilih topik: topik itu pergi kepada kenalan aktif dengan peranan ini."
 
-#: includes/class-hatnch-admin.php:1009
+#: includes/class-hatnch-admin.php:1041
 msgid "Description"
 msgstr "Penerangan"
 
-#: includes/class-hatnch-admin.php:1010
+#: includes/class-hatnch-admin.php:1042
 msgid "Short internal note about this contact."
 msgstr "Nota dalaman ringkas tentang kenalan ini."
 
-#: includes/class-hatnch-admin.php:1014
+#: includes/class-hatnch-admin.php:1046
 msgid "Sort Order"
 msgstr "Susunan"
 
-#: includes/class-hatnch-admin.php:1016
+#: includes/class-hatnch-admin.php:1048
 msgid "Lower numbers come first in the list and in Round robin."
 msgstr "Nombor kecil didahulukan dalam senarai dan giliran."
 
-#: includes/class-hatnch-admin.php:1020
+#: includes/class-hatnch-admin.php:1052
 msgid "Update Contact"
 msgstr "Kemas kini kenalan"
 
-#: includes/class-hatnch-admin.php:1021
+#: includes/class-hatnch-admin.php:1053
 msgid "Cancel"
 msgstr "Batal"
 
-#: includes/class-hatnch-admin.php:1089
+#: includes/class-hatnch-admin.php:1121
 msgid "You do not have permission to delete contacts."
 msgstr "Anda tidak mempunyai kebenaran untuk memadam kenalan."
 
-#: includes/class-hatnch-admin.php:1094 includes/class-hatnch-admin.php:1121
-#: includes/class-hatnch-admin.php:1152
+#: includes/class-hatnch-admin.php:1126 includes/class-hatnch-admin.php:1153
+#: includes/class-hatnch-admin.php:1184
 msgid "Security check failed. Reload and try again."
 msgstr "Semakan keselamatan gagal. Muat semula dan cuba lagi."
 
-#: includes/class-hatnch-admin.php:1116
+#: includes/class-hatnch-admin.php:1148
 msgid "You do not have permission to change the Default Contact."
 msgstr "Anda tidak mempunyai kebenaran untuk menukar kenalan lalai."
 
@@ -822,10 +847,6 @@ msgstr "Tidak diketahui / telah dibuang"
 msgid "Mobile"
 msgstr "Telefon bimbit"
 
-#: includes/class-hatnch-analytics-admin.php:236
-msgid "Desktop"
-msgstr "Komputer"
-
 #: includes/class-hatnch-analytics-admin.php:237
 msgid "Tablet"
 msgstr "Tablet"
@@ -946,71 +967,71 @@ msgstr "Anda bersetuju dengan analitik."
 msgid "Analytics rejected. WhatsApp remains available."
 msgstr "Analitik ditolak. WhatsApp tetap tersedia."
 
-#: includes/class-hatnch-whatsapp.php:227
+#: includes/class-hatnch-whatsapp.php:228
 msgid "Optional analytics"
 msgstr "Analitik pilihan"
 
-#: includes/class-hatnch-whatsapp.php:228
-#: includes/class-hatnch-whatsapp.php:294
+#: includes/class-hatnch-whatsapp.php:229
+#: includes/class-hatnch-whatsapp.php:295
 msgid "Close"
 msgstr "Tutup"
 
-#: includes/class-hatnch-whatsapp.php:232
+#: includes/class-hatnch-whatsapp.php:233
 msgid "Clicks are counted only if you accept. WhatsApp works either way."
 msgstr "Klik dikira hanya jika anda setuju. WhatsApp tetap berfungsi."
 
-#: includes/class-hatnch-whatsapp.php:234
+#: includes/class-hatnch-whatsapp.php:235
 msgid "Allow analytics"
 msgstr "Benarkan analitik"
 
-#: includes/class-hatnch-whatsapp.php:235
+#: includes/class-hatnch-whatsapp.php:236
 msgid "Reject"
 msgstr "Tolak"
 
-#: includes/class-hatnch-whatsapp.php:236
+#: includes/class-hatnch-whatsapp.php:237
 msgid "Accept"
 msgstr "Setuju"
 
-#: includes/class-hatnch-whatsapp.php:240
+#: includes/class-hatnch-whatsapp.php:241
 msgid "Privacy Policy"
 msgstr "Dasar Privasi"
 
-#: includes/class-hatnch-whatsapp.php:242
+#: includes/class-hatnch-whatsapp.php:243
 msgid "Details"
 msgstr "Butiran"
 
-#: includes/class-hatnch-whatsapp.php:245
+#: includes/class-hatnch-whatsapp.php:246
 msgid "Analytics records clicks only if you accept. It does not record message content or IP addresses. WhatsApp works either way."
 msgstr "Analitik merekod klik hanya jika anda setuju. Ia tidak merekod kandungan mesej atau alamat IP. WhatsApp tetap berfungsi."
 
-#: includes/class-hatnch-whatsapp.php:252
+#: includes/class-hatnch-whatsapp.php:253
 msgid "Close greeting"
 msgstr "Tutup sapaan"
 
-#: includes/class-hatnch-whatsapp.php:266
+#: includes/class-hatnch-whatsapp.php:267
 msgid "Privacy and analytics choices"
 msgstr "Pilihan privasi dan analitik"
 
-#: includes/class-hatnch-whatsapp.php:266
+#: includes/class-hatnch-whatsapp.php:267
 msgid "Privacy"
 msgstr "Privasi"
 
-#: includes/class-hatnch-whatsapp.php:294
+#: includes/class-hatnch-whatsapp.php:295
 msgid "How can we help?"
 msgstr "Apa yang boleh kami bantu?"
 
-#: includes/class-hatnch-whatsapp.php:295
+#: includes/class-hatnch-whatsapp.php:296
 msgid "Choose a topic to continue to WhatsApp."
 msgstr "Pilih topik untuk teruskan ke WhatsApp."
 
-#: includes/class-hatnch-whatsapp.php:299
+#: includes/class-hatnch-whatsapp.php:300
 msgid "For complex matters, use the support channel provided by this website."
 msgstr "Untuk perkara rumit, gunakan saluran sokongan yang disediakan oleh laman web ini."
 
-#: includes/class-hatnch-whatsapp.php:306
+#: includes/class-hatnch-whatsapp.php:307
 msgid "Open Support Page"
 msgstr "Buka Halaman Sokongan"
 
-#: includes/class-hatnch-whatsapp.php:367
+#: includes/class-hatnch-whatsapp.php:383
 msgid "an enquiry"
 msgstr "satu pertanyaan"
