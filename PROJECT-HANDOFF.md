@@ -1,6 +1,22 @@
+# CURRENT PROJECT STATE — 2026-12-31 ~10:30 MYT (0.1.33 released and on production)
+
+> **Start here in a new session.** Supersedes the sections below where they conflict.
+
+- **`main` = 0.1.33** @ `4a3e43184aa2ef21671fc23cb0a63f78a6b8246b` (PR #13, retargeted to `main` and merged on the owner's instruction, 2026-12-31 00:41 MYT; CI #975 passed). 0.1.32 (PR #12, `f2ffc59`) was released as `v0.1.32` but not installed on production.
+- **Tag and Release: CONFIRMED.** [v0.1.33](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.33) points to that commit. Asset SHA-256 `511C74646D9FF53A6A1E6429BD89B714AC109EDAC6F5F98A5BFEE8E3A2F0583E` (built by CI #973 from `d3a433c`). Downloaded and compared: the packaged source equals `main`, plus the compiled `.mo`.
+- **plugincuaca.perlis.xyz: 0.1.33 assets seen on the public page.** The owner replied "merge" to a message that asked for approval if the checks passed; no itemised results were given.
+- **Production: CONFIRMED, owner-reported** on 2026-12-31 10:28 MYT: version 0.1.33, and the button opens the correct number. perlis.xyz still serves a maintenance page (503) to visitors, so anonymous visitors and page caching have not been tested there.
+- **Release ZIP on WordPress 6.6 (the declared minimum), disposable site, PHP 8.3, MariaDB, Chromium:** the visitor-routing and Round Robin fallback integration tests and the scripted admin run passed. Plugin Check on WordPress 7.2 reported no errors.
+- **Not tested:** Safari, Firefox, screen readers, PHP 8.1 with WordPress 6.6.
+- **Test site (owner decision, 2026-12-31):** plugincuaca.perlis.xyz (official theme) instead of staging.perlis.xyz (Urbango theme).
+- **Next: first WordPress.org SVN upload, 0.1.33**, PENDING, needs the owner's explicit approval. `trunk/` is the content of the v0.1.33 release ZIP, `assets/` is `.wordpress-org/`, and the tag is `tags/0.1.33`.
+- **Next development:** `dev/0.1.34`, floating widget offset settings (not started).
+
+---
+
 # CURRENT PROJECT STATE — 2026-12-31 (0.1.33 candidate: admin redesign)
 
-> **Start here in a new session.** The 0.1.32 section below still applies to PR #12.
+> Historical checkpoint.
 
 - **Request (owner, 2026-12-30 23:45 MYT):** redesign the admin to be more modern and easier to navigate. The scope and version number were chosen by Claude: 0.1.33, separate from 0.1.32.
 - **0.1.33 on `dev/0.1.33`: candidate, stacked on `dev/0.1.32`; not merged, tagged or released.** PR #13 still targets `dev/0.1.32`; point it at `main` with the owner's approval. See `CHANGELOG.md` for the changes.
