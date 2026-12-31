@@ -1,6 +1,20 @@
+# CURRENT PROJECT STATE — 2026-12-31 ~13:55 MYT (0.1.34 released and on production)
+
+> **Start here in a new session.** Supersedes the sections below where they conflict.
+
+- **`main` = 0.1.34** @ `efc45a110d1fd77b8e6f9f583c3c01ea890df15f` (PR #14, merged with owner approval 2026-12-31 13:36 MYT; CI #982 passed).
+- **Tag and Release: CONFIRMED.** [v0.1.34](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.34) points to that commit. Asset SHA-256 `368126A68C24573D73BF6CEA11905230E2C494D1A888D6C3DD03B46F2652C120` (CI #978, built from `92cf571`). Downloaded and compared: the packaged source equals `main`, plus the compiled `.mo`.
+- **Release ZIP on disposable sites (Chromium):** on WordPress 6.6, the visitor-routing integration test, the offset layout run and the scripted admin run passed; Plugin Check on WordPress 7.2 reported no errors.
+- **Production: CONFIRMED, owner-reported** on 2026-12-31 13:52 MYT: version 0.1.34, button in the same place, correct number.
+- **WordPress.org: PENDING**, still 0.1.33. Update `trunk/` from the release ZIP, copy it to `tags/0.1.34/`, commit once (owner only).
+- **Not tested:** Safari and iPhone, Firefox, screen readers.
+- **Next development:** no scope decided. This section is on `dev/0.1.35`.
+
+---
+
 # CURRENT PROJECT STATE — 2026-12-31 (0.1.34 candidate: button offsets)
 
-> **Start here in a new session.** Supersedes the sections below where they conflict. `main`, production and WordPress.org are still 0.1.33 (next section).
+> Historical checkpoint.
 
 - **Request (owner, 2026-12-31 13:06 MYT):** start the planned offset settings. Reason: a theme's back-to-top button in one corner and another widget in the other leave no free corner.
 - **0.1.34 on `dev/0.1.34`: candidate, PR to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
