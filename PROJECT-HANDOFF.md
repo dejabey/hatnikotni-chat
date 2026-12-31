@@ -9,7 +9,7 @@
 - **Release ZIP on WordPress 6.6 (the declared minimum), disposable site, PHP 8.3, MariaDB, Chromium:** the visitor-routing and Round Robin fallback integration tests and the scripted admin run passed. Plugin Check on WordPress 7.2 reported no errors.
 - **Not tested:** Safari, Firefox, screen readers, PHP 8.1 with WordPress 6.6.
 - **Test site (owner decision, 2026-12-31):** plugincuaca.perlis.xyz (official theme) instead of staging.perlis.xyz (Urbango theme).
-- **Next: first WordPress.org SVN upload, 0.1.33**, PENDING, needs the owner's explicit approval. `trunk/` is the content of the v0.1.33 release ZIP, `assets/` is `.wordpress-org/`, and the tag is `tags/0.1.33`.
+- **First WordPress.org SVN upload: committed by the owner** on 2026-12-31 12:30 MYT, revision 3904553 (`trunk/`, `tags/0.1.33/` and `assets/`; owner-reported output). `trunk/` came from the v0.1.33 release ZIP. Later versions: update `trunk/`, copy it to `tags/<version>/`, and commit once.
 - **Next development:** `dev/0.1.34`, floating widget offset settings (not started).
 
 ---
