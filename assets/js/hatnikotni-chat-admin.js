@@ -113,6 +113,12 @@
       });
       site.classList.toggle('is-off', !field('enabled').checked);
       site.classList.toggle('is-left', field('button_position').value === 'left');
+      // The preview is about a third of a real page wide; 20px, the default, maps to its 16px padding.
+      ['side', 'bottom'].forEach(function (edge) {
+        var input = field('offset_desktop_' + edge);
+        var pixels = input.value === '' ? 20 : Math.max(0, Math.min(Number(input.max), Number(input.value) || 0));
+        site.style.setProperty('--hatnch-preview-' + edge, Math.min(9 + pixels * 0.35, 90) + 'px');
+      });
       preview.querySelector('.hatnch-preview__card').hidden = !field('greeting_enabled').checked;
       preview.querySelector('.hatnch-preview__label').hidden = !field('button_show_label').checked;
     };

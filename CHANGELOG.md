@@ -1,3 +1,15 @@
+## 0.1.34 — Floating button offsets
+
+- **Offsets.** Four integers in `hatnch_settings`, in pixels: `offset_desktop_side` (default 20, maximum 200), `offset_desktop_bottom` (20, 400), `offset_phone_side` (16, 80) and `offset_phone_bottom` (16, 300). "Phones" means up to 782px, the same breakpoint as the visibility settings. An empty or non-numeric value means the default.
+- Values that differ from the default are printed as CSS custom properties in the widget's `style` attribute, so a site that keeps the defaults gets the same markup as before. A Content-Security-Policy without inline styles ignores them and the default position applies.
+- The bottom distance stops at half the screen height, and the greeting, privacy and topic panels shrink and scroll to stay on screen. The iPhone safe area still applies.
+- Fields are under Button > Appearance. The live preview follows the desktop values.
+- **Fixed:** with the button at the left, the topic panel opened on the right above 600px. It now opens above the button.
+- **Fixed:** the topic panel extended past the top of short screens (measured at 740x360).
+- With default offsets the topic panel moves 4px between 601 and 782px, to line up with the button there.
+- No change to routing, consent, database schema, click endpoint or shortcode. A rollback to 0.1.33 ignores the new settings.
+- Malay: 241/241 strings.
+
 ## 0.1.33 — Admin redesign
 
 Mainly admin. For visitors, one new option: topics can be hidden (off by default). Routing, consent, database schema, click endpoint and shortcode are unchanged.

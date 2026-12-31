@@ -1,6 +1,18 @@
+# CURRENT PROJECT STATE — 2026-12-31 (0.1.34 candidate: button offsets)
+
+> **Start here in a new session.** Supersedes the sections below where they conflict. `main`, production and WordPress.org are still 0.1.33 (next section).
+
+- **Request (owner, 2026-12-31 13:06 MYT):** start the planned offset settings. Reason: a theme's back-to-top button in one corner and another widget in the other leave no free corner.
+- **0.1.34 on `dev/0.1.34`: candidate, PR to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
+- **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium):** `tests/visitor-routing-integration.php` (new section 4c), `tests/skeleton-contract.sh`, PHPCS and the scripted admin run. A scripted layout run covered 7 screen sizes, both sides and 4 offset sets (default, typical, maximum, zero): the button was at the requested distance, and the greeting, privacy and topic panels stayed on screen. With default offsets, the button, greeting and privacy panels were at the same coordinates as with the 0.1.33 stylesheet.
+- **Not tested:** plugincuaca.perlis.xyz, production, Safari and iPhone (including the safe area), Firefox, screen readers.
+- **Next**, each with the owner's approval: test on plugincuaca, merge, tag and Release `v0.1.34`, production, SVN.
+
+---
+
 # CURRENT PROJECT STATE — 2026-12-31 ~10:30 MYT (0.1.33 released and on production)
 
-> **Start here in a new session.** Supersedes the sections below where they conflict.
+> Supersedes the sections below where they conflict.
 
 - **`main` = 0.1.33** @ `4a3e43184aa2ef21671fc23cb0a63f78a6b8246b` (PR #13, retargeted to `main` and merged on the owner's instruction, 2026-12-31 00:41 MYT; CI #975 passed). 0.1.32 (PR #12, `f2ffc59`) was released as `v0.1.32` but not installed on production.
 - **Tag and Release: CONFIRMED.** [v0.1.33](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.33) points to that commit. Asset SHA-256 `511C74646D9FF53A6A1E6429BD89B714AC109EDAC6F5F98A5BFEE8E3A2F0583E` (built by CI #973 from `d3a433c`). Downloaded and compared: the packaged source equals `main`, plus the compiled `.mo`.
@@ -10,7 +22,7 @@
 - **Not tested:** Safari, Firefox, screen readers, PHP 8.1 with WordPress 6.6.
 - **Test site (owner decision, 2026-12-31):** plugincuaca.perlis.xyz (official theme) instead of staging.perlis.xyz (Urbango theme).
 - **First WordPress.org SVN upload: committed by the owner** on 2026-12-31 12:30 MYT, revision 3904553 (`trunk/`, `tags/0.1.33/` and `assets/`; owner-reported output). `trunk/` came from the v0.1.33 release ZIP. Later versions: update `trunk/`, copy it to `tags/<version>/`, and commit once.
-- **Next development:** `dev/0.1.34`, floating widget offset settings (not started).
+- **Next development:** see the section above.
 
 ---
 

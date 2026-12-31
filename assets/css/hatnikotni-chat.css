@@ -27,25 +27,31 @@
 	outline-offset: 3px;
 }
 
-/* Floating widget container. */
+/*
+ * Floating widget container. The offsets come from the settings; the vertical
+ * one stops at half the screen so that the button and its cards stay reachable.
+ */
 .hatnch-widget {
+	--hatnch-x: var(--hatnch-offset-desktop-side, 20px);
+	--hatnch-y: min(var(--hatnch-offset-desktop-bottom, 20px), 50vh);
+
 	align-items: flex-end;
-	bottom: 20px;
+	bottom: var(--hatnch-y);
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	max-width: min(360px, calc(100vw - 32px));
+	max-width: min(360px, calc(100vw - var(--hatnch-x) - 16px));
 	position: fixed;
 	z-index: 9999;
 }
 
 .hatnch-widget--right {
-	right: 20px;
+	right: var(--hatnch-x);
 }
 
 .hatnch-widget--left {
 	align-items: flex-start;
-	left: 20px;
+	left: var(--hatnch-x);
 }
 
 .hatnch-widget__actions {
@@ -240,7 +246,8 @@
 	color: #3d4a43;
 	font-size: 12px;
 	line-height: 1.4;
-	max-height: min(60vh, 320px);
+	max-height: min(60vh, 320px, calc(100vh - var(--hatnch-y) - 88px));
+	max-width: 100%;
 	overflow-y: auto;
 	padding: 12px 12px 10px;
 	text-align: left;
@@ -443,6 +450,9 @@
 	font-size: 13px;
 	gap: 6px;
 	line-height: 1.5;
+	max-height: calc(100vh - var(--hatnch-y) - 88px);
+	max-width: 100%;
+	overflow-y: auto;
 	padding: 14px 16px 16px;
 	text-align: left;
 	width: min(292px, calc(100vw - 32px));
@@ -596,7 +606,8 @@
 }
 
 /* Purpose chooser */
-.hatnch-purpose-panel{position:fixed;z-index:99998;right:24px;bottom:96px;width:min(340px,calc(100vw - 32px));padding:18px;background:#fff;color:#222;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.hatnch-purpose-panel{position:fixed;z-index:99998;right:calc(var(--hatnch-x) + 4px);bottom:calc(var(--hatnch-y) + 76px);width:min(340px,calc(100vw - 32px));padding:18px;background:#fff;color:#222;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.hatnch-widget--left .hatnch-purpose-panel{left:calc(var(--hatnch-x) + 4px);right:auto}
 .hatnch-purpose-panel[hidden]{display:none}
 .hatnch-purpose-panel__header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hatnch-purpose-panel__header h2{font-size:18px;line-height:1.3;margin:0}
@@ -606,7 +617,7 @@
 .hatnch-purpose-note{font-size:12px;line-height:1.5;color:#555}
 .hatnch-purpose-panel {
 	box-sizing: border-box;
-	max-height: min(76dvh, 680px);
+	max-height: min(76dvh, 680px, calc(100vh - var(--hatnch-y) - 88px));
 	overflow-y: auto;
 	overscroll-behavior: contain;
 }
@@ -620,20 +631,13 @@
 
 @media (max-width: 782px) {
 	.hatnch-widget {
-		bottom: max(16px, env(safe-area-inset-bottom));
-	}
-
-	.hatnch-widget--right {
-		right: 16px;
-	}
-
-	.hatnch-widget--left {
-		left: 16px;
+		--hatnch-x: var(--hatnch-offset-phone-side, 16px);
+		--hatnch-y: max(min(var(--hatnch-offset-phone-bottom, 16px), 50vh), env(safe-area-inset-bottom, 0px));
 	}
 }
 
 @media (max-width: 600px) {
-	.hatnch-purpose-panel {
+	.hatnch-widget .hatnch-purpose-panel {
 		left: 12px;
 		right: 12px;
 		bottom: max(12px, env(safe-area-inset-bottom));
