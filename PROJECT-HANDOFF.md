@@ -5,8 +5,10 @@
 - **Request (owner, 2026-12-31 13:06 MYT):** start the planned offset settings. Reason: a theme's back-to-top button in one corner and another widget in the other leave no free corner.
 - **0.1.34 on `dev/0.1.34`: candidate, PR to `main`; not merged, tagged or released.** See `CHANGELOG.md` for the changes and the PR for its state and CI.
 - **Checked on a disposable WordPress 7.2 / MariaDB / PHP 8.3 site (Chromium):** `tests/visitor-routing-integration.php` (new section 4c), `tests/skeleton-contract.sh`, PHPCS and the scripted admin run. A scripted layout run covered 7 screen sizes, both sides and 4 offset sets (default, typical, maximum, zero): the button was at the requested distance, and the greeting, privacy and topic panels stayed on screen. With default offsets, the button, greeting and privacy panels were at the same coordinates as with the 0.1.33 stylesheet.
-- **Not tested:** plugincuaca.perlis.xyz, production, Safari and iPhone (including the safe area), Firefox, screen readers.
-- **Next**, each with the owner's approval: test on plugincuaca, merge, tag and Release `v0.1.34`, production, SVN.
+- **plugincuaca.perlis.xyz (theme `jelajah-perlis`): CONFIRMED, owner-reported** on 2026-12-31 13:27 and 13:34 MYT. Package from CI #978 (commit `92cf571`, artifact `18305457243`; the owner's check of the outer SHA-256 `60DA2DDC1781F3049569AA891BD2DA767E4691836F72E6492248FF0E65530AA1` printed LULUS; inner ZIP `368126A68C24573D73BF6CEA11905230E2C494D1A888D6C3DD03B46F2652C120`). The button did not move after the update, moved with new offsets on desktop and phone, and the topic panel opens above the button on either side, extending towards the middle of the screen. The CSS served there matched the commit.
+- **Offsets for that theme:** keep the defaults. Its hero fills the first screen, so a raised button covers the slide counter (and, at 80px on phones, the weather button). At the defaults it can still touch the counter at some sizes. The owner considers the weather button movable and the overlap minor.
+- **Not tested:** production, Safari and iPhone (including the safe area), Firefox, screen readers.
+- **Next**, each with the owner's approval: merge, tag and Release `v0.1.34`, production, SVN.
 
 ---
 
