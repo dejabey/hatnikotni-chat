@@ -1,4 +1,4 @@
-# CURRENT PROJECT STATE — 2026-12-31 ~13:55 MYT (0.1.34 released and on production)
+# CURRENT PROJECT STATE — 2026-12-31 ~19:30 MYT (0.1.34 released, on production and on WordPress.org)
 
 > **Start here in a new session.** Supersedes the sections below where they conflict.
 
@@ -6,7 +6,7 @@
 - **Tag and Release: CONFIRMED.** [v0.1.34](https://github.com/dejabey/hatnikotni-chat/releases/tag/v0.1.34) points to that commit. Asset SHA-256 `368126A68C24573D73BF6CEA11905230E2C494D1A888D6C3DD03B46F2652C120` (CI #978, built from `92cf571`). Downloaded and compared: the packaged source equals `main`, plus the compiled `.mo`.
 - **Release ZIP on disposable sites (Chromium):** on WordPress 6.6, the visitor-routing integration test, the offset layout run and the scripted admin run passed; Plugin Check on WordPress 7.2 reported no errors.
 - **Production: CONFIRMED, owner-reported** on 2026-12-31 13:52 MYT: version 0.1.34, button in the same place, correct number.
-- **WordPress.org: PENDING**, still 0.1.33. Update `trunk/` from the release ZIP, copy it to `tags/0.1.34/`, commit once (owner only).
+- **WordPress.org: CONFIRMED.** Committed by the owner on 2026-12-31, revision 3905457 (owner-reported output, 19:28 MYT). The [plugin page](https://wordpress.org/plugins/hatnikotni-chat/) shows 0.1.34, and the ZIP it serves (`hatnikotni-chat.zip`) has the same contents as the release ZIP. The page screenshots still show 0.1.33 (no offset fields).
 - **Not tested:** Safari and iPhone, Firefox, screen readers.
 - **Next development:** no scope decided. This section is on `dev/0.1.35`.
 
